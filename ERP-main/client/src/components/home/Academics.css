@@ -1,0 +1,481 @@
+:root {
+  --acad-navy: #14306b;
+  --acad-navy-deep: #0b2a5b;
+  --acad-navy-soft: rgba(20, 48, 107, 0.08);
+  --acad-red: #c4161c;
+  --acad-red-soft: rgba(196, 22, 28, 0.08);
+  --acad-maroon: #8b1a2b;
+  --acad-tint: #eef3fa;
+  --acad-grey: #5b6270;
+  --acad-border: #e6ebf5;
+  --acad-bg: #ffffff;
+}
+
+.academics-section {
+  background-color: var(--acad-bg);
+  border-bottom: 1px solid var(--acad-border);
+  font-family: 'Inter', sans-serif;
+}
+
+.academics-container {
+  max-width: 1200px;
+  margin: 0 auto;
+  padding: 60px 20px;
+}
+
+/* Scroll entrance wrapper */
+.academics-reveal {
+  opacity: 0;
+  transform: translateY(16px);
+  transition: opacity 0.48s ease, transform 0.48s ease;
+  transition-delay: var(--reveal-delay, 0ms);
+}
+
+.academics-reveal.is-entered {
+  opacity: 1;
+  transform: translateY(0);
+}
+
+/* Centered Section Heading + Subtitle */
+.academics-title-wrap {
+  text-align: center;
+}
+
+.academics-title {
+  margin: 0;
+  color: var(--acad-navy-deep);
+  font-family: 'Merriweather', Georgia, serif;
+  font-size: 36px;
+  font-weight: 700;
+  line-height: 1.2;
+}
+
+.academics-title-line {
+  display: block;
+  width: 56px;
+  height: 3px;
+  margin: 12px auto 0;
+  border-radius: 999px;
+  background-color: var(--acad-maroon);
+}
+
+.academics-lead {
+  margin: 16px auto 0;
+  max-width: 640px;
+  color: var(--acad-grey);
+  font-size: 15.5px;
+  font-weight: 400;
+  line-height: 1.65;
+  text-align: center;
+}
+
+/* 1. Stat Cards (compact horizontal layout, equal height, no stuck border) */
+.academics-stats-grid {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 18px;
+  margin-top: 32px;
+  align-items: stretch;
+}
+
+.academics-stat-reveal {
+  height: 100%;
+}
+
+.academics-stat-box {
+  display: flex;
+  flex-direction: row;
+  align-items: center;
+  gap: 18px;
+  height: 100%;
+  padding: 22px 24px;
+  border: 1px solid var(--acad-border);
+  border-radius: 14px;
+  background:
+    radial-gradient(circle at top right, rgba(20, 48, 107, 0.075) 0%, rgba(20, 48, 107, 0) 62%),
+    var(--acad-bg);
+  transition: transform 0.25s ease, border-color 0.25s ease, box-shadow 0.25s ease;
+}
+
+.academics-stat-badge {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 52px;
+  height: 52px;
+  border-radius: 12px;
+  background-color: var(--acad-navy-soft);
+  color: var(--acad-navy);
+  flex-shrink: 0;
+  transition: transform 0.25s ease;
+}
+
+.academics-stat-svg {
+  width: 22px;
+  height: 22px;
+}
+
+.academics-stat-copy {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  min-width: 0;
+}
+
+.academics-stat-value {
+  color: var(--acad-navy-deep);
+  font-size: 36px;
+  font-weight: 700;
+  line-height: 1.05;
+}
+
+.academics-stat-label {
+  margin-top: 4px;
+  color: var(--acad-navy-deep);
+  font-size: 16px;
+  font-weight: 700;
+  line-height: 1.3;
+}
+
+.academics-stat-detail {
+  color: var(--acad-grey);
+  font-size: 13.5px;
+  font-weight: 400;
+  line-height: 1.45;
+}
+
+@media (hover: hover) and (pointer: fine) {
+  .academics-stat-box:hover {
+    transform: translateY(-4px);
+    border-color: var(--acad-navy);
+    box-shadow: 0 12px 26px rgba(20, 48, 107, 0.08);
+  }
+
+  .academics-stat-box:hover .academics-stat-badge {
+    transform: rotate(-6deg);
+  }
+}
+
+.academics-stat-box:focus-visible {
+  outline: none;
+  border-color: var(--acad-navy);
+  box-shadow: 0 0 0 3px rgba(20, 48, 107, 0.16);
+}
+
+/* 4 & 5. Course Groups: 48px below stat row, equal-height stretch columns */
+.academics-groups-grid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 28px;
+  margin-top: 48px;
+  align-items: stretch;
+}
+
+.academics-group {
+  display: flex;
+  flex-direction: column;
+  height: 100%;
+}
+
+.academics-group.is-hotel {
+  --col-accent: var(--acad-red);
+  --col-soft: var(--acad-red-soft);
+  --col-wash: rgba(196, 22, 28, 0.055);
+}
+
+.academics-group.is-paramedical {
+  --col-accent: var(--acad-navy);
+  --col-soft: var(--acad-navy-soft);
+  --col-wash: rgba(20, 48, 107, 0.055);
+}
+
+.academics-group-header {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  margin-bottom: 14px;
+}
+
+.academics-group-icon {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 32px;
+  height: 32px;
+  border-radius: 9px;
+  background-color: var(--col-soft);
+  color: var(--col-accent);
+  flex-shrink: 0;
+}
+
+.academics-group-heading {
+  margin: 0;
+  color: var(--acad-navy-deep);
+  font-family: 'Merriweather', Georgia, serif;
+  font-size: 18px;
+  font-weight: 700;
+  line-height: 1.3;
+}
+
+.academics-group-count {
+  display: inline-flex;
+  align-items: center;
+  padding: 3px 10px;
+  border-radius: 9999px;
+  background-color: var(--col-soft);
+  color: var(--col-accent);
+  font-size: 12px;
+  font-weight: 600;
+  line-height: 1.3;
+}
+
+.academics-course-list {
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+}
+
+.academics-course-list--stretch {
+  flex: 1;
+}
+
+/* Course Cards */
+.academics-course-row {
+  position: relative;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 16px;
+  padding: 16px 18px;
+  overflow: hidden;
+  border: 1px solid var(--acad-border);
+  border-left: 3px solid var(--col-accent);
+  border-radius: 12px;
+  background-color: var(--acad-bg);
+  text-decoration: none;
+  transition: transform 0.25s ease, box-shadow 0.25s ease, border-color 0.25s ease;
+}
+
+.academics-course-row::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  z-index: 0;
+  background-color: var(--col-wash);
+  transform: scaleX(0);
+  transform-origin: left center;
+  transition: transform 0.35s ease;
+  pointer-events: none;
+}
+
+.academics-course-info {
+  position: relative;
+  z-index: 1;
+  display: flex;
+  flex-direction: column;
+  gap: 9px;
+  min-width: 0;
+}
+
+.academics-course-name {
+  color: var(--acad-navy-deep);
+  font-size: 17px;
+  font-weight: 700;
+  line-height: 1.35;
+}
+
+.academics-course-chips {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px;
+}
+
+/* 3. Visually distinct Duration (neutral) vs Eligibility (tinted accent) chips */
+.academics-chip {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 4px 10px;
+  border-radius: 9999px;
+  font-size: 12.5px;
+  font-weight: 600;
+  line-height: 1.3;
+}
+
+.academics-chip--duration {
+  background-color: #f3f4f6;
+  color: #374151;
+}
+
+.academics-chip--eligibility {
+  background-color: var(--col-soft);
+  color: var(--col-accent);
+}
+
+@media (hover: hover) and (pointer: fine) {
+  .academics-course-row:hover {
+    transform: translateY(-3px);
+    box-shadow: 0 12px 26px rgba(15, 37, 71, 0.09);
+  }
+
+  .academics-course-row:hover::after {
+    transform: scaleX(1);
+  }
+}
+
+.academics-course-row:focus-visible {
+  outline: 2px solid var(--col-accent);
+  outline-offset: 2px;
+}
+
+/* 4. Counselling CTA Card fills remaining Paramedical column height */
+.academics-cta-reveal {
+  flex: 1;
+  display: flex;
+}
+
+.academics-cta-card {
+  position: relative;
+  display: flex;
+  flex: 1;
+  flex-direction: column;
+  justify-content: center;
+  width: 100%;
+  height: 100%;
+  min-height: 204px;
+  padding: 24px;
+  overflow: hidden;
+  border-radius: 14px;
+  background: linear-gradient(135deg, #14306b 0%, #1e3f8a 100%);
+  color: #ffffff;
+  box-shadow: 0 12px 28px rgba(20, 48, 107, 0.16);
+}
+
+.academics-cta-watermark {
+  position: absolute;
+  right: -12px;
+  bottom: -14px;
+  width: 132px;
+  height: 132px;
+  color: #ffffff;
+  opacity: 0.1;
+  pointer-events: none;
+}
+
+.academics-cta-content {
+  position: relative;
+  z-index: 1;
+  max-width: 440px;
+}
+
+.academics-cta-title {
+  margin: 0;
+  font-family: 'Merriweather', Georgia, serif;
+  font-size: 20px;
+  font-weight: 700;
+  line-height: 1.3;
+  color: #ffffff;
+}
+
+.academics-cta-text {
+  margin: 8px 0 0;
+  color: rgba(255, 255, 255, 0.88);
+  font-size: 14px;
+  line-height: 1.6;
+}
+
+.academics-cta-actions {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 10px;
+  margin-top: 20px;
+}
+
+.academics-cta-primary,
+.academics-cta-secondary {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 7px;
+  padding: 10px 18px;
+  border-radius: 9999px;
+  font-size: 13.5px;
+  font-weight: 600;
+  line-height: 1;
+  text-decoration: none;
+  cursor: pointer;
+  transition: background-color 0.2s ease, transform 0.2s ease;
+}
+
+.academics-cta-primary {
+  border: 1px solid var(--acad-red);
+  background-color: var(--acad-red);
+  color: #ffffff;
+}
+
+.academics-cta-primary:hover {
+  background-color: #a41217;
+  transform: translateY(-1px);
+}
+
+.academics-cta-secondary {
+  border: 1.5px solid rgba(255, 255, 255, 0.65);
+  background-color: transparent;
+  color: #ffffff;
+}
+
+.academics-cta-secondary:hover {
+  background-color: rgba(255, 255, 255, 0.12);
+  transform: translateY(-1px);
+}
+
+.academics-cta-primary:focus-visible,
+.academics-cta-secondary:focus-visible {
+  outline: 2px solid #ffffff;
+  outline-offset: 2px;
+}
+
+/* Responsive Breakpoints */
+@media (max-width: 1023px) {
+  .academics-groups-grid {
+    grid-template-columns: 1fr;
+  }
+}
+
+@media (max-width: 767px) {
+  .academics-title {
+    font-size: 30px;
+  }
+
+  .academics-stats-grid {
+    grid-template-columns: 1fr;
+    gap: 12px;
+  }
+
+  .academics-stat-box {
+    padding: 18px 20px;
+  }
+
+  .academics-course-row {
+    padding: 14px 15px;
+  }
+
+  .academics-course-name {
+    font-size: 15.5px;
+  }
+}
+
+/* Respect prefers-reduced-motion */
+@media (prefers-reduced-motion: reduce) {
+  .academics-reveal,
+  .academics-stat-box,
+  .academics-stat-badge,
+  .academics-course-row,
+  .academics-course-row::after {
+    opacity: 1;
+    transform: none;
+    transition: none;
+  }
+}

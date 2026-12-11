@@ -1,0 +1,129 @@
+.recruiters-section {
+  padding: 3rem 1.5rem;
+  background: linear-gradient(135deg, #eef7fb 0%, #e3f1f7 100%);
+  overflow: hidden;
+}
+
+.recruiters-heading {
+  margin: 0 0 1.75rem;
+  color: #0a1f8f;
+  font-family: Georgia, 'Times New Roman', serif;
+  font-size: clamp(1.35rem, 2.5vw, 2rem);
+  font-weight: 700;
+  text-align: center;
+}
+
+.recruiters-window {
+  height: 290px;
+  max-width: 1240px;
+  margin: 0 auto;
+  overflow: hidden;
+  -webkit-mask-image: linear-gradient(
+    to bottom,
+    transparent 0%,
+    #000000 10%,
+    #000000 90%,
+    transparent 100%
+  );
+  mask-image: linear-gradient(
+    to bottom,
+    transparent 0%,
+    #000000 10%,
+    #000000 90%,
+    transparent 100%
+  );
+}
+
+.recruiters-track {
+  animation: recruitersScrollUp 22s linear infinite;
+}
+
+.recruiters-window:hover .recruiters-track {
+  animation-play-state: paused;
+}
+
+.recruiters-grid {
+  display: grid;
+  grid-template-columns: repeat(7, minmax(0, 1fr));
+  gap: 16px 18px;
+  padding-bottom: 16px;
+}
+
+.recruiter-logo-card {
+  display: flex;
+  flex-direction: column;
+  height: 110px;
+  min-width: 0;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+  padding: 0.55rem 0.85rem;
+  overflow: hidden;
+  border-radius: 28px;
+  background: #ffffff;
+  box-shadow: 0 4px 6px rgba(30, 110, 190, 0.45);
+  color: #0a1f8f;
+  text-align: center;
+}
+
+.recruiter-logo-card img {
+  display: block;
+  height: 56px;
+  width: auto;
+  max-width: 80%;
+  object-fit: contain;
+  flex-shrink: 0;
+}
+
+.recruiter-card-name {
+  display: block;
+  max-width: 100%;
+  color: #0a1f8f;
+  font-size: 13px;
+  font-weight: 600;
+  line-height: 1.2;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.recruiter-fallback-name {
+  font-family: Georgia, 'Times New Roman', serif;
+  font-size: 0.9rem;
+  font-weight: 700;
+  color: #0a1f8f;
+  overflow-wrap: anywhere;
+}
+
+@keyframes recruitersScrollUp {
+  from {
+    transform: translateY(0);
+  }
+  to {
+    transform: translateY(-50%);
+  }
+}
+
+@media (max-width: 900px) {
+  .recruiters-grid {
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+  }
+}
+
+@media (max-width: 520px) {
+  .recruiters-section {
+    padding-inline: 1rem;
+  }
+
+  .recruiters-grid {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 14px;
+    padding-bottom: 14px;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .recruiters-track {
+    animation: none;
+  }
+}

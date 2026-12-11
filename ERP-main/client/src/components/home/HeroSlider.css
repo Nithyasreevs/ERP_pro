@@ -1,0 +1,377 @@
+.hero-section {
+  position: relative;
+  width: 100%;
+  background-color: #0e2152;
+}
+
+.hero-banner {
+  position: relative;
+  width: 100%;
+  height: calc(100vh - var(--header-offset, 180px));
+  height: calc(100svh - var(--header-offset, 180px));
+  min-height: 560px;
+  display: flex;
+  align-items: center;
+  color: #ffffff;
+  overflow: hidden;
+}
+
+/* Edge-to-edge slides layer */
+.hero-slides-layer {
+  position: absolute;
+  inset: 0;
+  z-index: 0;
+  width: 100%;
+  height: 100%;
+}
+
+.hero-slide {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  opacity: 0;
+  transition: opacity 0.6s ease;
+  pointer-events: none;
+}
+
+.hero-slide.is-active {
+  opacity: 1;
+  z-index: 1;
+}
+
+.hero-slide-img {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  max-width: none;
+  object-fit: cover;
+  object-position: center 40%;
+  transform: scale(1);
+}
+
+.hero-slide.is-active .hero-slide-img {
+  animation: heroKenBurns 8s ease-out forwards;
+}
+
+/* Readable left-dark / right-clear gradient overlay */
+.hero-overlay {
+  position: absolute;
+  inset: 0;
+  z-index: 2;
+  pointer-events: none;
+  background: linear-gradient(
+    90deg,
+    rgba(14, 33, 82, 0.88) 0%,
+    rgba(14, 33, 82, 0.6) 45%,
+    rgba(14, 33, 82, 0.15) 100%
+  );
+}
+
+/* Vertically centered slide content */
+.hero-content-shell {
+  width: 100%;
+  display: flex;
+  align-items: center;
+}
+
+.hero-container {
+  width: 100%;
+  padding-top: 2rem;
+  padding-bottom: 3rem;
+}
+
+.hero-content-row {
+  display: flex;
+  align-items: center;
+  justify-content: flex-start;
+  gap: 2.5rem;
+  padding-inline: 2.75rem;
+}
+
+.hero-text-col {
+  position: relative;
+  z-index: 3;
+  max-width: min(740px, calc(100% - 320px));
+  min-width: 0;
+}
+
+.hero-badge {
+  display: inline-block;
+  margin-bottom: 0.875rem;
+  padding: 0.25rem 0.875rem;
+  border-radius: 9999px;
+  border: 1px solid rgba(255, 255, 255, 0.3);
+  background: rgba(255, 255, 255, 0.15);
+  backdrop-filter: blur(8px);
+  font-size: 0.75rem;
+  font-weight: 700;
+  letter-spacing: 0.05em;
+  text-transform: uppercase;
+  color: #ffffff;
+}
+
+.hero-eyebrow {
+  margin: 0 0 0.375rem;
+  font-size: clamp(0.875rem, 1.2vw, 1rem);
+  font-weight: 600;
+  color: #bae6fd;
+}
+
+.hero-headline {
+  margin: 0 0 0.875rem;
+  font-family: var(--font-heading, 'Bricolage Grotesque', sans-serif);
+  font-size: clamp(2rem, 4vw, 3.2rem);
+  font-weight: 800;
+  line-height: 1.15;
+  color: #ffffff;
+  text-shadow: 0 4px 16px rgba(0, 0, 0, 0.25);
+}
+
+.hero-subline {
+  margin: 0 0 0.5rem;
+  max-width: 64ch;
+  font-size: clamp(1rem, 1.3vw, 1.125rem);
+  color: #f1f5f9;
+}
+
+.hero-caption {
+  margin: 0 0 1.5rem;
+  font-size: clamp(0.875rem, 1.1vw, 1rem);
+  font-weight: 700;
+  color: #fde68a;
+}
+
+.hero-cta-row {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.75rem;
+}
+
+.hero-btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  padding: 0.75rem 1.25rem;
+  border-radius: 0.25rem;
+  font-size: 0.875rem;
+  font-weight: 700;
+  color: #ffffff;
+  text-decoration: none;
+  box-shadow: 0 2px 6px rgba(0, 0, 0, 0.16);
+  transition: background-color 0.2s ease, transform 0.2s ease;
+}
+
+.hero-btn:hover {
+  transform: translateY(-2px);
+}
+
+.hero-btn-blue {
+  background: #1d6ef5;
+}
+
+.hero-btn-blue:hover {
+  background: #1558cc;
+}
+
+.hero-btn-red {
+  background: #dc2626;
+}
+
+.hero-btn-red:hover {
+  background: #b91c1c;
+}
+
+/* ERP Login Card anchored at the top-right of the hero banner */
+.hero-erp-col {
+  position: absolute;
+  top: 24px;
+  right: 24px;
+  z-index: 4;
+  flex-shrink: 0;
+  margin-top: 0;
+}
+
+.hero-erp-card {
+  width: 290px;
+  padding: 1.25rem;
+  border-radius: 1rem;
+  border: 1px solid rgba(255, 255, 255, 0.3);
+  background: rgba(11, 38, 84, 0.75);
+  backdrop-filter: blur(10px);
+  box-shadow: 0 25px 50px -12px rgba(0, 0, 0, 0.45);
+}
+
+.hero-erp-eyebrow {
+  margin: 0;
+  font-size: 11px;
+  font-weight: 700;
+  letter-spacing: 0.1em;
+  text-transform: uppercase;
+  color: #fde68a;
+}
+
+.hero-erp-desc {
+  margin: 0.375rem 0 0;
+  font-size: 0.875rem;
+  font-weight: 600;
+  line-height: 1.375;
+  color: #ffffff;
+}
+
+.hero-erp-btn {
+  margin-top: 1rem;
+  width: 100%;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 0.5rem;
+  padding: 0.75rem 1.25rem;
+  border-radius: 0.5rem;
+  background: #f07c1e;
+  color: #ffffff;
+  font-size: 0.875rem;
+  font-weight: 800;
+  letter-spacing: 0.05em;
+  text-transform: uppercase;
+  text-decoration: none;
+  box-shadow: 0 4px 10px rgba(0, 0, 0, 0.22);
+  transition: background-color 0.2s ease, transform 0.2s ease;
+}
+
+.hero-erp-btn:hover {
+  background: #d96a12;
+  transform: translateY(-2px);
+}
+
+/* Prev / Next Arrows: 24px from edges, vertically centered */
+.hero-arrow {
+  position: absolute;
+  top: 50%;
+  z-index: 4;
+  transform: translateY(-50%);
+  display: grid;
+  place-items: center;
+  width: 44px;
+  height: 44px;
+  border: 0;
+  border-radius: 9999px;
+  background: rgba(0, 0, 0, 0.32);
+  color: #ffffff;
+  cursor: pointer;
+  transition: background-color 0.2s ease;
+}
+
+.hero-arrow:hover {
+  background: rgba(0, 0, 0, 0.56);
+}
+
+.hero-arrow-left {
+  left: 24px;
+}
+
+.hero-arrow-right {
+  right: 24px;
+}
+
+/* Dots: bottom 28px, centered */
+.hero-dots {
+  position: absolute;
+  bottom: 28px;
+  left: 50%;
+  z-index: 4;
+  transform: translateX(-50%);
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+}
+
+.hero-dot {
+  width: 10px;
+  height: 10px;
+  padding: 0;
+  border: 2px solid #ffffff;
+  border-radius: 9999px;
+  background: transparent;
+  cursor: pointer;
+  transition: transform 0.2s ease, background-color 0.2s ease;
+}
+
+.hero-dot.is-active {
+  background: #ffffff;
+  transform: scale(1.15);
+}
+
+@keyframes heroKenBurns {
+  from {
+    transform: scale(1);
+  }
+  to {
+    transform: scale(1.06);
+  }
+}
+
+/* Tablet & Mobile (<900px) */
+@media (max-width: 899px) {
+  .hero-banner {
+    height: auto;
+    min-height: calc(100vh - var(--header-offset, 160px));
+    min-height: calc(100svh - var(--header-offset, 160px));
+  }
+
+  .hero-slide-img {
+    object-position: center center;
+  }
+
+  .hero-overlay {
+    background: linear-gradient(
+      180deg,
+      rgba(14, 33, 82, 0.35) 0%,
+      rgba(14, 33, 82, 0.72) 55%,
+      rgba(14, 33, 82, 0.92) 100%
+    );
+  }
+
+  .hero-container {
+    padding: 48px 20px;
+  }
+
+  .hero-content-row {
+    flex-direction: column;
+    align-items: flex-start;
+    gap: 1.75rem;
+    padding-inline: 0;
+    padding-bottom: 1.75rem;
+  }
+
+  .hero-text-col {
+    max-width: 100%;
+  }
+
+  .hero-erp-col {
+    position: static;
+    z-index: 3;
+    width: 100%;
+    margin-top: 0;
+  }
+
+  .hero-erp-card {
+    width: 100%;
+    max-width: 340px;
+  }
+
+  .hero-arrow {
+    display: none;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .hero-slide,
+  .hero-slide.is-active .hero-slide-img {
+    animation: none;
+    transition: none;
+    transform: scale(1);
+  }
+}

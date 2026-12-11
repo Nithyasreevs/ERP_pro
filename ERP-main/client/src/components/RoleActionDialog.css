@@ -1,0 +1,113 @@
+.role-dialog-backdrop {
+  position: fixed;
+  z-index: 1000;
+  inset: 0;
+  display: grid;
+  place-items: center;
+  padding: 20px;
+  overflow: auto;
+  background: rgb(7 28 66 / 52%);
+}
+
+.role-dialog {
+  width: min(560px, 100%);
+  max-height: min(90vh, 820px);
+  overflow: auto;
+  padding: 24px;
+  border: 1px solid #e3eaf3;
+  border-radius: 18px;
+  background: #fff;
+  box-shadow: 0 24px 80px rgb(7 28 66 / 24%);
+}
+
+.role-dialog-heading,
+.role-dialog-actions {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+}
+
+.role-dialog-heading {
+  margin-bottom: 18px;
+}
+
+.role-dialog-heading h2 {
+  margin: 0;
+  color: #193e70;
+  font-size: 22px;
+}
+
+.role-dialog-close {
+  width: 36px;
+  height: 36px;
+  border: 0;
+  border-radius: 8px;
+  background: #f2f5f9;
+  color: #294c6b;
+  font-size: 24px;
+  cursor: pointer;
+}
+
+.role-dialog-fields {
+  display: grid;
+  gap: 14px;
+}
+
+.role-dialog-note {
+  margin: 0;
+  color: #53677f;
+}
+
+.role-dialog-field {
+  display: grid;
+  gap: 6px;
+  color: #53677f;
+  font-size: 14px;
+  font-weight: 600;
+}
+
+.role-dialog-field input,
+.role-dialog-field select,
+.role-dialog-field textarea {
+  width: 100%;
+  min-height: 42px;
+  padding: 9px 11px;
+  border: 1px solid #dce4ed;
+  border-radius: 8px;
+  background: #fff;
+  color: #193e70;
+  font: inherit;
+}
+
+.role-dialog-field textarea {
+  resize: vertical;
+}
+
+.role-dialog-field input[readonly],
+.role-dialog-field textarea[readonly] {
+  background: #f7f9fc;
+}
+
+.role-dialog-error {
+  margin: 14px 0 0;
+  color: #a8242a;
+  font-size: 14px;
+}
+
+.role-dialog-actions {
+  justify-content: flex-end;
+  margin-top: 20px;
+}
+
+.role-dialog-actions .role-action-button,
+.role-dialog-actions .role-outline-button {
+  min-height: 42px;
+  padding: 0 16px;
+}
+
+@media (max-width: 520px) {
+  .role-dialog {
+    padding: 18px;
+  }
+}

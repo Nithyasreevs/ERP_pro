@@ -1,0 +1,316 @@
+import { useEffect, useRef, useState } from 'react';
+import { Link, useNavigate } from 'react-router-dom';
+import { FaCheck, FaEye, FaEyeSlash, FaHome } from 'react-icons/fa';
+import campusBg from '../../Images/OSCAR Institute Building Under Blue Skies.png';
+import { ACTIVE_BRAND } from '../config/brand';
+import './Login.css';
+
+const ROLE_CONFIG = [
+  {
+    value: 'owner',
+    label: 'Owner',
+    path: '/owner',
+    subtitle: 'Enter your Username and Password to access the owner panel.',
+  },
+  {
+    value: 'marketing',
+    label: 'Marketing',
+    path: '/marketing/overview',
+    subtitle: 'Enter your Employee ID and Password to access the marketing dashboard.',
+  },
+  {
+    value: 'branch-head',
+    label: 'Branch Head',
+    path: '/branch-head',
+    subtitle: 'Enter your Employee ID and Password to access the branch head panel.',
+  },
+  {
+    value: 'admin-office',
+    label: 'Admin Office',
+    path: '/admin-office',
+    subtitle: 'Enter your Employee ID and Password to access the admin office panel.',
+  },
+  {
+    value: 'accountant',
+    label: 'Accountant',
+    path: '/accountant',
+    subtitle: 'Enter your Employee ID and Password to access the accountant panel.',
+  },
+  {
+    value: 'staff',
+    label: 'Teaching Staff',
+    path: '/staff',
+    subtitle: 'Enter your Employee ID and Password to access the teaching staff panel.',
+  },
+  {
+    value: 'student',
+    label: 'Student',
+    path: '/student',
+    subtitle: 'Enter your RegNo and DOB to access the student panel.',
+  },
+];
+
+export default function Login() {
+  const navigate = useNavigate();
+  const timerRef = useRef(null);
+
+  const [role, setRole] = useState('student');
+  const [identifier, setIdentifier] = useState('');
+  const [secret, setSecret] = useState('');
+  const [showSecret, setShowSecret] = useState(false);
+  const [isVerified, setIsVerified] = useState(false);
+  const [errors, setErrors] = useState({});
+  const [loginError, setLoginError] = useState('');
+  const [forgotNotice, setForgotNotice] = useState('');
+  const [isLoading, setIsLoading] = useState(false);
+  const [logoSrc, setLogoSrc] = useState('/images/logo.png');
+
+  const activeRole = ROLE_CONFIG.find((item) => item.value === role) || ROLE_CONFIG[5];
+  const isStudent = role === 'student';
+
+  const identifierLabel = isStudent ? 'Register Number' : 'Username / Employee ID';
+  const secretLabel = isStudent ? 'Date of Birth' : 'Password';
+  const secretPlaceholder = isStudent ? 'Date of Birth (DD-MM-YYYY)' : 'Password';
+
+  useEffect(() => {
+    return () => {
+      if (timerRef.current) clearTimeout(timerRef.current);
+    };
+  }, []);
+
+  const handleRoleChange = (e) => {
+    setRole(e.target.value);
+    setIdentifier('');
+    setSecret('');
+    setShowSecret(false);
+    setErrors({});
+    setLoginError('');
+    setForgotNotice('');
+  };
+
+  const handleIdentifierChange = (e) => {
+    setIdentifier(e.target.value);
+    if (errors.identifier) {
+      setErrors((prev) => ({ ...prev, identifier: '' }));
+    }
+    if (loginError) setLoginError('');
+  };
+
+  const handleSecretChange = (e) => {
+    setSecret(e.target.value);
+    if (errors.secret) {
+      setErrors((prev) => ({ ...prev, secret: '' }));
+    }
+    if (loginError) setLoginError('');
+  };
+
+  const handleSubmit = (e) => {
+    e.preventDefault();
+    setLoginError('');
+    setForgotNotice('');
+
+    const nextErrors = {};
+    if (!identifier.trim()) {
+      nextErrors.identifier = `${identifierLabel} is required.`;
+    }
+    if (!secret.trim()) {
+      nextErrors.secret = `${secretLabel} is required.`;
+    }
+
+    if (Object.keys(nextErrors).length > 0) {
+      setErrors(nextErrors);
+      return;
+    }
+
+    if (!isVerified) {
+      return;
+    }
+
+    setErrors({});
+    setIsLoading(true);
+
+    timerRef.current = setTimeout(() => {
+      try {
+        const payload = isStudent
+          ? { role, registerNumber: identifier.trim(), dateOfBirth: secret }
+          : { role, usernameOrEmployeeId: identifier.trim(), password: secret };
+
+        console.log('ERP Login submission:', payload);
+        setIsLoading(false);
+        navigate(activeRole.path);
+      } catch (err) {
+        setIsLoading(false);
+        setLoginError(err?.message || 'Login failed. Please check your credentials and try again.');
+      }
+    }, 650);
+  };
+
+  return (
+    <main className="login-page">
+      <div
+        className="login-bg-photo"
+        style={{ backgroundImage: `url("${campusBg}")` }}
+        aria-hidden="true"
+      />
+      <Link to="/" className="login-home-btn">
+        <FaHome aria-hidden="true" />
+        <span>Back to Home</span>
+      </Link>
+      <div className="login-wrapper">
+        <section className="login-card" aria-labelledby="login-role-heading">
+          <div className="login-logo-wrap">
+            <img
+              src={logoSrc}
+              alt={`${ACTIVE_BRAND.name} Logo`}
+              className="login-logo"
+              onError={() => {
+                if (logoSrc !== ACTIVE_BRAND.logo) {
+                  setLogoSrc(ACTIVE_BRAND.logo);
+                }
+              }}
+            />
+          </div>
+
+          <p id="login-role-heading" className="login-subtitle">
+            {activeRole.subtitle}
+          </p>
+
+          {loginError ? (
+            <div className="login-alert-error" role="alert">
+              {loginError}
+            </div>
+          ) : null}
+
+          <form className="login-form" onSubmit={handleSubmit} noValidate>
+            <div className="login-field-group">
+              <label htmlFor="login-role" className="login-sr-only">
+                Select Role
+              </label>
+              <select
+                id="login-role"
+                value={role}
+                onChange={handleRoleChange}
+                className="login-select"
+                disabled={isLoading}
+              >
+                {ROLE_CONFIG.map((item) => (
+                  <option key={item.value} value={item.value}>
+                    {item.label}
+                  </option>
+                ))}
+              </select>
+            </div>
+
+            <div className="login-field-group">
+              <label htmlFor="login-identifier" className="login-sr-only">
+                {identifierLabel}
+              </label>
+              <input
+                id="login-identifier"
+                type="text"
+                value={identifier}
+                onChange={handleIdentifierChange}
+                placeholder={identifierLabel}
+                autoComplete="username"
+                disabled={isLoading}
+                className={`login-input ${errors.identifier ? 'has-error' : ''}`}
+                aria-invalid={Boolean(errors.identifier)}
+              />
+              {errors.identifier ? (
+                <p className="login-field-error" role="alert">
+                  {errors.identifier}
+                </p>
+              ) : null}
+            </div>
+
+            <div className="login-field-group">
+              <label htmlFor="login-secret" className="login-sr-only">
+                {secretLabel}
+              </label>
+              <div className="login-password-wrap">
+                <input
+                  id="login-secret"
+                  type={showSecret ? 'text' : 'password'}
+                  value={secret}
+                  onChange={handleSecretChange}
+                  placeholder={secretPlaceholder}
+                  autoComplete="current-password"
+                  disabled={isLoading}
+                  className={`login-input login-input-password ${errors.secret ? 'has-error' : ''}`}
+                  aria-invalid={Boolean(errors.secret)}
+                />
+                <button
+                  type="button"
+                  onClick={() => setShowSecret((prev) => !prev)}
+                  aria-label={showSecret ? `Hide ${secretLabel}` : `Show ${secretLabel}`}
+                  className="login-eye-btn"
+                  disabled={isLoading}
+                >
+                  {showSecret ? <FaEyeSlash aria-hidden="true" /> : <FaEye aria-hidden="true" />}
+                </button>
+              </div>
+              {errors.secret ? (
+                <p className="login-field-error" role="alert">
+                  {errors.secret}
+                </p>
+              ) : null}
+            </div>
+
+            <div className="login-captcha-box">
+              <label className="login-captcha-label">
+                <input
+                  type="checkbox"
+                  checked={isVerified}
+                  onChange={(e) => setIsVerified(e.target.checked)}
+                  disabled={isLoading}
+                  className="login-captcha-native"
+                />
+                <span
+                  className={`login-captcha-check ${isVerified ? 'is-checked' : ''}`}
+                  aria-hidden="true"
+                >
+                  {isVerified ? <FaCheck /> : null}
+                </span>
+                <span className="login-captcha-text">I&apos;m not a robot</span>
+              </label>
+              <span className="login-captcha-badge" aria-hidden="true">
+                Verify
+              </span>
+            </div>
+
+            <button
+              type="submit"
+              disabled={!isVerified || isLoading}
+              className="login-submit-btn"
+            >
+              {isLoading ? (
+                <>
+                  <span className="login-spinner" aria-hidden="true" />
+                  <span>LOGGING IN...</span>
+                </>
+              ) : (
+                'LOG IN'
+              )}
+            </button>
+          </form>
+        </section>
+
+        <div className="login-footer-link-wrap">
+          <a
+            href="#forgot-password"
+            onClick={(e) => {
+              e.preventDefault();
+              setForgotNotice(
+                'Please contact your branch admin office or IT helpdesk to reset your password.',
+              );
+            }}
+            className="login-forgot-link"
+          >
+            Forgot your password?
+          </a>
+          {forgotNotice ? <p className="login-forgot-notice">{forgotNotice}</p> : null}
+        </div>
+      </div>
+    </main>
+  );
+}

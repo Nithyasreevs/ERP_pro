@@ -1,0 +1,50 @@
+/* Keep every role workspace inside the browser width at normal zoom. */
+.panel-shell {
+  width: 100%;
+  min-width: 0;
+  overflow-x: clip;
+}
+
+.panel-shell .site-container {
+  max-width: 1440px;
+}
+
+.panel-shell main {
+  min-width: 0;
+  flex: 1 1 0%;
+}
+
+.panel-shell main > * {
+  min-width: 0;
+  max-width: 100%;
+}
+
+@media (min-width: 1024px) {
+  .panel-shell .panel-workspace {
+    gap: 1rem;
+    padding-top: 1rem;
+    padding-bottom: 1rem;
+  }
+
+  .panel-shell .panel-sidebar {
+    width: 14rem;
+    flex-basis: 14rem;
+  }
+}
+
+@media (min-width: 1440px) {
+  .panel-shell .panel-sidebar {
+    width: 15rem;
+    flex-basis: 15rem;
+  }
+}
+
+@media (max-height: 850px) and (min-width: 1024px) {
+  .panel-shell main > .space-y-6 > :not(:first-child) {
+    margin-top: 1rem;
+  }
+
+  .panel-shell main .mb-6 {
+    margin-bottom: 1rem;
+  }
+}
