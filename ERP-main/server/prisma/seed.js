@@ -56,7 +56,7 @@ async function main() {
   console.log(`Seeded ${BRANCHES.length} branches.`);
 
   const ownerEmail = 'owner@arrow.local';
-  const ownerPassword = process.env.SEED_OWNER_PASSWORD || 'ChangeMe@123';
+  const ownerPassword = process.env.SEED_OWNER_PASSWORD || 'Demo@123';
   const passwordHash = await bcrypt.hash(ownerPassword, 12);
 
   await prisma.user.upsert({

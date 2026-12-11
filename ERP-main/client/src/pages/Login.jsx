@@ -50,6 +50,16 @@ const ROLE_CONFIG = [
   },
 ];
 
+const DEMO_CREDENTIALS = {
+  owner: { identifier: 'owner@arrow.local', secret: 'Demo@123' },
+  marketing: { identifier: 'MKT001', secret: 'Demo@123' },
+  'branch-head': { identifier: 'HEAD001', secret: 'Demo@123' },
+  'admin-office': { identifier: 'ADMIN001', secret: 'Demo@123' },
+  accountant: { identifier: 'ACC001', secret: 'Demo@123' },
+  staff: { identifier: 'TEACHER001', secret: 'Demo@123' },
+  student: { identifier: 'ARROW2026001', secret: '01-01-2005' },
+};
+
 export default function Login() {
   const navigate = useNavigate();
   const timerRef = useRef(null);
@@ -88,6 +98,15 @@ export default function Login() {
     setForgotNotice('');
   };
 
+  const fillDemoCredentials = () => {
+    const credentials = DEMO_CREDENTIALS[role];
+    setIdentifier(credentials.identifier);
+    setSecret(credentials.secret);
+    setErrors({});
+    setLoginError('');
+    setIsVerified(true);
+  };
+
   const handleIdentifierChange = (e) => {
     setIdentifier(e.target.value);
     if (errors.identifier) {
@@ -123,6 +142,15 @@ export default function Login() {
     }
 
     if (!isVerified) {
+      return;
+    }
+
+    const demoCredentials = DEMO_CREDENTIALS[role];
+    const matchesDemoCredentials =
+      identifier.trim().toLowerCase() === demoCredentials.identifier.toLowerCase() &&
+      secret === demoCredentials.secret;
+    if (!matchesDemoCredentials) {
+      setLoginError('Invalid demo credentials for the selected role.');
       return;
     }
 
@@ -254,6 +282,16 @@ export default function Login() {
                   {errors.secret}
                 </p>
               ) : null}
+            </div>
+
+            <div className="login-demo-box">
+              <div>
+                <strong>Demo login</strong>
+                <span>{DEMO_CREDENTIALS[role].identifier} · {DEMO_CREDENTIALS[role].secret}</span>
+              </div>
+              <button type="button" onClick={fillDemoCredentials} disabled={isLoading}>
+                Use demo login
+              </button>
             </div>
 
             <div className="login-captcha-box">

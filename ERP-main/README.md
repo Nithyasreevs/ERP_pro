@@ -64,7 +64,7 @@ arrow-erp/
 4. **Default Owner Login**
    - URL: `http://localhost:5173`
    - Email: `owner@arrow.local`
-   - Password: `ChangeMe@123` (or `SEED_OWNER_PASSWORD` from `server/.env`)
+   - Password: `Demo@123` (or `SEED_OWNER_PASSWORD` from `server/.env`)
 
 ## Environment Variables (`server/.env`)
 
@@ -78,7 +78,7 @@ arrow-erp/
 | `CLIENT_URL` | Allowed CORS origin & reset link base URL | `http://localhost:5173` |
 | `PORT` | Express HTTP port | `4000` |
 | `NODE_ENV` | `development`, `test`, or `production` | `development` |
-| `SEED_OWNER_PASSWORD` | Initial password for seeded owner account | `ChangeMe@123` |
+| `SEED_OWNER_PASSWORD` | Initial password for seeded owner account | `Demo@123` |
 | `TOTP_ENCRYPTION_KEY` | Key used for AES-256-GCM encryption of 2FA secrets | Derived fallback if omitted |
 
 ## Architecture Notes
