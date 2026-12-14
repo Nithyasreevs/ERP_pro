@@ -4,13 +4,13 @@
  * ========================================================================== */
 
 :root {
-  --brand: #c62f2f;
-  --brand-dark: #9e1f24;
-  --brand-soft: #fdf0f0;
+  --brand: #d9364f;
+  --brand-dark: #b2223b;
+  --brand-soft: #fde9ed;
 
-  --navy: #12356f;
-  --navy-dark: #0d2754;
-  --navy-soft: #ebf1fa;
+  --navy: #15264f;
+  --navy-dark: #101d40;
+  --navy-soft: #e9edf7;
 
   --teal: #00a8c8;
   --teal-dark: #0086a1;
@@ -19,9 +19,9 @@
   --gold: #f2b134;
   --gold-soft: #fef8e8;
 
-  --bg: #ffffff;
+  --bg: #f6f8fd;
   --surface: #ffffff;
-  --tint: #f4f8ff;
+  --tint: #f6f8fd;
   --warm: #fff9f5;
   --ink: #0f2547;
   --muted: #51627f;

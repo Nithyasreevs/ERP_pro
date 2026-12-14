@@ -13,13 +13,10 @@ CREATE DATABASE arrow_erp
   CHARACTER SET utf8mb4
   COLLATE utf8mb4_unicode_ci;
 USE arrow_erp;
-
 SET NAMES utf8mb4;
-
 -- ============================================================================
 -- MODULE 1: CORE & SECURITY
 -- ============================================================================
-
 CREATE TABLE branches (
   id                BIGINT UNSIGNED NOT NULL AUTO_INCREMENT PRIMARY KEY,
   code              VARCHAR(16) NOT NULL,

@@ -19,6 +19,22 @@
   max-width: 100%;
 }
 
+/* Shared navy navigation with a crimson active state across staff dashboards. */
+.panel-shell .panel-sidebar {
+  border-color: var(--navy-dark) !important;
+  background-color: var(--navy-dark) !important;
+  color: #fff;
+}
+
+.panel-shell .panel-sidebar h2 { color: #aab8d4 !important; }
+.panel-shell .panel-sidebar a { color: #e7edfa !important; }
+.panel-shell .panel-sidebar a:hover { background: rgba(255, 255, 255, .09) !important; }
+.panel-shell .panel-sidebar a[aria-current='page'] { background: var(--brand) !important; color: #fff !important; }
+.panel-shell .panel-sidebar > div:last-child { background: rgba(255, 255, 255, .1) !important; }
+.panel-shell .panel-sidebar > div:last-child p:first-child { color: #fff !important; }
+.panel-shell .panel-sidebar > div:last-child p:last-child { color: #c4cee0 !important; }
+.panel-shell .panel-sidebar > div:first-child button { color: #fff !important; }
+
 @media (min-width: 1024px) {
   .panel-shell .panel-workspace {
     gap: 1rem;

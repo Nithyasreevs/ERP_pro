@@ -1,11 +1,11 @@
 ﻿/* Role workspaces: matching the institute dashboard reference. */
-.role-app { min-height: 100vh; color: #183c6c; background: #f3f8ff; }
+.role-app { min-height: 100vh; color: var(--ink); background: var(--tint); }
 .role-header { min-height: 80px; display: flex; align-items: center; justify-content: space-between; gap: 20px; padding: 9px 24px; background: #fff; }
 .role-brand { display: flex; align-items: center; gap: 16px; min-width: 0; color: inherit; text-decoration: none; }
 .role-brand img { width: 56px; height: 56px; object-fit: contain; }
 .role-brand span { display: grid; line-height: 1.4; }
-.role-brand b { color: #b93538; font-size: 20px; font-weight: 700; }
-.role-brand small { color: #183c6c; font-size: 13px; }
+.role-brand b { color: var(--brand); font-size: 20px; font-weight: 700; }
+.role-brand small { color: var(--navy); font-size: 13px; }
 .role-user { display: flex; align-items: center; gap: 18px; font-weight: 600; white-space: nowrap; }
 .role-user button, .role-outline-button { display: inline-flex; align-items: center; justify-content: center; gap: 10px; padding: 14px 16px; border: 1px solid #e2e8f0; border-radius: 9px; font-weight: 650; cursor: pointer; transition: background-color .15s ease, border-color .15s ease, color .15s ease, box-shadow .15s ease; }
 .role-user button { background: #fff; color: #183c6c; }
@@ -63,10 +63,10 @@
 .role-nav-group h2 { margin: 2px 14px 8px; color: #697a91; font: 700 12px/1.5 var(--font-body); letter-spacing: .15em; }
 .role-nav-item { width: 100%; min-height: 54px; display: flex; align-items: center; gap: 14px; padding: 0 15px; border: 0; border-radius: 15px; background: transparent; color: #233f62; text-align: left; font: 500 17px var(--font-body); cursor: pointer; }
 .role-nav-item:hover { background: #f7f8fb; }
-.role-nav-item.active { color: #ba3438; background: #fbefef; font-weight: 650; }
+.role-nav-item.active { color: var(--brand); background: var(--brand-soft); font-weight: 650; }
 .role-nav-item small { margin-left: auto; display: grid; place-items: center; width: 27px; height: 27px; border-radius: 50%; background: #fff7e5; color: #9a701e; font-size: 13px; }
 .role-main { min-width: 0; }
-.role-context { display: flex; align-items: center; justify-content: space-between; gap: 14px; margin-bottom: 18px; color: #bd3438; letter-spacing: .12em; font-size: 14px; font-weight: 700; }
+.role-context { display: flex; align-items: center; justify-content: space-between; gap: 14px; margin-bottom: 18px; color: var(--brand); letter-spacing: .12em; font-size: 14px; font-weight: 700; }
 .role-context label { display: flex; align-items: center; gap: 8px; color: #60728b; letter-spacing: 0; font-weight: 500; }
 .role-context select { max-width: 220px; padding: 8px 12px; border: 1px solid #dce4ef; border-radius: 8px; background: #fff; color: #183c6c; }
 .role-welcome, .role-page-heading { display: flex; align-items: center; justify-content: space-between; gap: 24px; margin: 0 0 28px; }
@@ -112,6 +112,15 @@
 .role-notice-box, .role-page-note { margin: 12px 0 20px; padding: 14px 18px; border: 1px solid #d9e7f2; border-radius: 12px; background: #eef7fc; color: #294c6b; }
 .role-month-toolbar, .role-filter-tabs { display: flex; align-items: center; gap: 10px; margin: 0 0 18px; }
 .role-month-toolbar { justify-content: space-between; padding: 12px 16px; border: 1px solid #e6ecf3; border-radius: 12px; background: #fff; }
+
+/* Role dashboards follow the shared Oscar navy and crimson theme. */
+.role-sidebar { min-height: calc(100vh - 190px); background: var(--navy-dark); border-color: var(--navy-dark); }
+.role-sidebar .role-nav-group h2 { color: #aab8d4; }
+.role-sidebar .role-nav-item { color: #e7edfa; }
+.role-sidebar .role-nav-item:hover { background: rgba(255,255,255,.09); }
+.role-sidebar .role-nav-item.active { color: #fff; background: var(--brand); }
+.role-sidebar .role-nav-item small { background: rgba(255,255,255,.14); color: #fff; }
+.role-sidebar .role-nav-group h2, .role-sidebar .role-nav-item { transition: color .15s ease, background-color .15s ease; }
 .role-month-toolbar button, .role-filter-tabs button { padding: 9px 14px; border: 1px solid #e1e8f0; border-radius: 8px; background: #fff; color: #23486f; cursor: pointer; }
 .role-filter-tabs button.selected { border-color: #bd3438; background: #fbefef; color: #bd3438; font-weight: 700; }
 .role-kpi-summary { display: flex; gap: 24px; align-items: center; margin: 0 0 22px; padding: 26px; border-radius: 20px; background: #fff; box-shadow: 0 7px 22px rgba(25, 58, 99, .06); }
