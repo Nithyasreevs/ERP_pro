@@ -142,13 +142,13 @@ export default function HeroSlider() {
 
               <div className="hero-erp-col">
                 <div className="hero-erp-card">
-                  <p className="hero-erp-eyebrow">Institute ERP Portal</p>
+                  <p className="hero-erp-eyebrow">Institute Portal</p>
                   <p className="hero-erp-desc">
                     Student, Teaching Staff, Admin &amp; Management Login
                   </p>
                   <Link to="/login" className="hero-erp-btn">
                     <LogIn className="h-4 w-4" aria-hidden="true" />
-                    <span>ERP Login</span>
+                    <span>Login</span>
                     <ArrowRight className="h-4 w-4" aria-hidden="true" />
                   </Link>
                 </div>
