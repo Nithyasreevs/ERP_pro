@@ -1,8 +1,9 @@
-import { useState } from 'react';
+// Loads and persists branch and policy settings through owner APIs.
+import { useEffect, useState } from 'react';
 import OwnerTable from './OwnerTable.jsx';
 import RoleActionDialog from '../../../components/RoleActionDialog.jsx';
+import { apiRequest } from '../../../api/client.js';
 
-const initialBranches = ['Vellore', 'Branch B', 'Branch C', 'Branch D'];
 const initialPolicy = {
   approvalLimit: 10000,
   fineCap: 5,
@@ -43,14 +44,39 @@ const policyFields = [
   ['targetBonus', 'Marketing target bonus (₹)'],
 ];
 
-export default function OwnerSettings({ onNotice }) {
-  const [branches, setBranches] = useState(initialBranches);
+export default function OwnerSettings({ onNotice, branches = [], onBranchesChange = () => {} }) {
   const [policy, setPolicy] = useState(initialPolicy);
   const [dialog, setDialog] = useState(null);
-  const branchFields = branches.map((name, index) => ({
+  const [loading, setLoading] = useState(true);
+  const [saving, setSaving] = useState(false);
+  const [error, setError] = useState('');
+  useEffect(() => {
+    apiRequest('/settings').then(({ settings }) => {
+      const values = Object.fromEntries(settings.map((item) => [item.key, item.value]));
+      setPolicy((current) => ({
+        ...current,
+        approvalLimit: Math.round((values.headApprovalLimitPaise ?? 1000000) / 100),
+        fineCap: values.fineCapPercent ?? 5,
+        disputeHours: values.disputeHours ?? 24,
+        pfRate: values.pfPercent ?? 12,
+        pfLimit: Math.round((values.pfCeilingPaise ?? 1500000) / 100),
+        paidLeaves: values.paidLeavesPerYear ?? 12,
+        workingDays: values.workingDaysPerMonth ?? 26,
+        tier1Kpi: values.incrementTiers?.[0]?.min ?? 85,
+        tier1Raise: values.incrementTiers?.[0]?.pct ?? 10,
+        tier2Kpi: values.incrementTiers?.[1]?.min ?? 70,
+        tier2Raise: values.incrementTiers?.[1]?.pct ?? 7,
+        tier3Kpi: values.incrementTiers?.[2]?.min ?? 55,
+        tier3Raise: values.incrementTiers?.[2]?.pct ?? 4,
+        perAdmission: Math.round((values.incentive?.perAdmissionPaise ?? 100000) / 100),
+        targetBonus: Math.round((values.incentive?.bonusPaise ?? 200000) / 100),
+      }));
+    }).catch((err) => setError(err.message)).finally(() => setLoading(false));
+  }, []);
+  const branchFields = branches.map((branch, index) => ({
     name: `branch${index + 1}`,
     label: `Branch ${index + 1}`,
-    value: name,
+    value: branch.name,
     required: true,
   }));
   const currentPolicyFields = policyFields.map(([name, label]) => ({
@@ -62,12 +88,45 @@ export default function OwnerSettings({ onNotice }) {
     required: true,
     value: String(policy[name]),
   }));
+  const savePolicy = async (values) => {
+    const next = Object.fromEntries(policyFields.map(([name]) => [name, Number(values[name])]));
+    if (Object.values(next).some((value) => !Number.isFinite(value) || value < 0)) return 'Enter non-negative numbers for every policy value.';
+    setSaving(true); setError('');
+    const payloads = {
+      headApprovalLimitPaise: next.approvalLimit * 100,
+      fineCapPercent: next.fineCap,
+      disputeHours: next.disputeHours,
+      pfPercent: next.pfRate,
+      pfCeilingPaise: next.pfLimit * 100,
+      paidLeavesPerYear: next.paidLeaves,
+      workingDaysPerMonth: next.workingDays,
+      incrementTiers: [{ min: next.tier1Kpi, pct: next.tier1Raise }, { min: next.tier2Kpi, pct: next.tier2Raise }, { min: next.tier3Kpi, pct: next.tier3Raise }, { min: 0, pct: 0 }],
+      incentive: { perAdmissionPaise: next.perAdmission * 100, bonusPaise: next.targetBonus * 100 },
+    };
+    try {
+      for (const [key, value] of Object.entries(payloads)) await apiRequest(`/settings/${key}`, { method: 'PUT', body: JSON.stringify({ value }) });
+      setPolicy(next); onNotice('Policy saved to the database.');
+    } catch (err) { setError(err.message); return err.message; }
+    finally { setSaving(false); }
+  };
+  const renameBranches = async (values) => {
+    const names = branches.map((_, index) => values[`branch${index + 1}`].trim());
+    if (names.some((name) => !name) || new Set(names.map((name) => name.toLowerCase())).size !== names.length) return 'Branch names must be non-empty and unique.';
+    setSaving(true); setError('');
+    try {
+      const updated = await Promise.all(branches.map((item, index) => apiRequest(`/branches/${item.id}`, { method: 'PUT', body: JSON.stringify({ name: names[index] }) })));
+      onBranchesChange(branches.map((item, index) => updated[index].branch)); onNotice('Branch names saved to the database.');
+    } catch (err) { setError(err.message); return err.message; }
+    finally { setSaving(false); }
+  };
+
+  if (loading) return <section className="role-content-card" aria-live="polite">Loading settings…</section>;
 
   return <>
     <div className="role-content-grid">
       <section className="role-content-card">
         <h2>Branches</h2>
-        <OwnerTable headings={['NAME']} rows={branches.map((name) => [name])} />
+        <OwnerTable headings={['NAME']} rows={branches.map((item) => [item.name])} />
         <button className="role-outline-button" onClick={() => setDialog({ kind: 'branches' })}>Rename branches</button>
       </section>
       <section className="role-content-card">
@@ -83,26 +142,11 @@ export default function OwnerSettings({ onNotice }) {
       </section>
     </div>
     <section className="role-content-card">
-      <h2>Demo data</h2>
-      <p>Restore the sample branch names and policy values shown on this settings page.</p>
-      <button className="role-action-button" onClick={() => setDialog({ kind: 'reset' })}>Reset to sample data</button>
+      <h2>Database status</h2>
+      <p>Branch and policy settings shown here are loaded from MySQL.</p>
     </section>
-    {dialog?.kind === 'branches' && <RoleActionDialog title="Rename branches" fields={branchFields} submitLabel="Save names" onClose={() => setDialog(null)} onSubmit={(values) => {
-      const next = branches.map((_, index) => values[`branch${index + 1}`].trim());
-      if (next.some((name) => !name) || new Set(next.map((name) => name.toLowerCase())).size !== next.length) return 'Branch names must be non-empty and unique.';
-      setBranches(next);
-      onNotice('Branch names updated in this session.');
-    }} />}
-    {dialog?.kind === 'policy' && <RoleActionDialog title="Edit policy" fields={currentPolicyFields} submitLabel="Save policy" onClose={() => setDialog(null)} onSubmit={(values) => {
-      const next = Object.fromEntries(policyFields.map(([name]) => [name, Number(values[name])]));
-      if (Object.values(next).some((value) => !Number.isFinite(value) || value < 0)) return 'Enter non-negative numbers for every policy value.';
-      setPolicy(next);
-      onNotice('Policy updated in this session.');
-    }} />}
-    {dialog?.kind === 'reset' && <RoleActionDialog title="Reset sample settings?" fields={[{ name: 'resetNote', type: 'note', value: 'This restores the sample branch names and policy values on this page. Other role data is unchanged.' }]} submitLabel="Reset settings" onClose={() => setDialog(null)} onSubmit={() => {
-      setBranches(initialBranches);
-      setPolicy(initialPolicy);
-      onNotice('Sample settings restored.');
-    }} />}
+    {dialog?.kind === 'branches' && <RoleActionDialog title="Rename branches" fields={branchFields} submitLabel={saving ? 'Saving…' : 'Save names'} onClose={() => setDialog(null)} onSubmit={renameBranches} />}
+    {dialog?.kind === 'policy' && <RoleActionDialog title="Edit policy" fields={currentPolicyFields} submitLabel={saving ? 'Saving…' : 'Save policy'} onClose={() => setDialog(null)} onSubmit={savePolicy} />}
+    {error && <div className="role-notice-box" role="alert">{error}</div>}
   </>;
 }

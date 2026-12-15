@@ -11,6 +11,7 @@ for (const key of requiredVars) {
 
 export const env = {
   DATABASE_URL: process.env.DATABASE_URL,
+  MYSQL_URL: process.env.DATABASE_URL,
   JWT_ACCESS_SECRET: process.env.JWT_ACCESS_SECRET,
   JWT_REFRESH_SECRET: process.env.JWT_REFRESH_SECRET,
   ACCESS_TTL: process.env.ACCESS_TTL || '15m',

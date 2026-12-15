@@ -1,3 +1,4 @@
+// Declares the application routes and shared context providers.
 import { BrowserRouter, Navigate, Route, Routes } from 'react-router-dom';
 import { LanguageProvider } from './i18n/LanguageContext.jsx';
 import { Home } from './pages/Home.jsx';
@@ -21,11 +22,13 @@ import './components/role-workspace.css';
 import MarketingApp from './pages/marketing/MarketingApp.jsx';
 import TeacherApp from './pages/teachingStaff/TeacherApp.jsx';
 import OwnerApp from './pages/owner/OwnerApp.jsx';
+import { AuthProvider } from './context/AuthContext.jsx';
 
 export default function App() {
   return (
     <ThemeProvider>
       <LanguageProvider>
+       <AuthProvider>
         <BrowserRouter>
           <Routes>
             <Route path="/" element={<Home />} />
@@ -58,6 +61,7 @@ export default function App() {
             <Route path="*" element={<Navigate to="/" replace />} />
           </Routes>
         </BrowserRouter>
+       </AuthProvider>
       </LanguageProvider>
     </ThemeProvider>
   );

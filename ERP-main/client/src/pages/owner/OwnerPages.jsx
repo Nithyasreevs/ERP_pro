@@ -1,4 +1,5 @@
-import { useState } from 'react';
+// Selects Owner page views and loads persisted staff and audit records.
+import { useEffect, useState } from 'react';
 import OwnerTable from './components/OwnerTable.jsx';
 import OwnerOverview from './components/OwnerOverview.jsx';
 import OwnerFieldView from './components/OwnerFieldView.jsx';
@@ -10,8 +11,10 @@ import RoleCalendar from '../../components/RoleCalendar.jsx';
 import RoleActionDialog from '../../components/RoleActionDialog.jsx';
 import OwnerSyllabus from './components/OwnerSyllabus.jsx';
 import OwnerPracticals from './components/OwnerPracticals.jsx';
+import { apiRequest } from '../../api/client.js';
+import OwnerLiveOverview from './components/OwnerLiveOverview.jsx';
 
-const branches = [
+const demoBranches = [
   ['Vellore', '₹4,82,500', '₹32,400', '92%', '88%', '1 / 4', '68%', '2', '1', '3'],
   ['Branch B', '₹3,76,000', '₹48,200', '84%', '81%', '1 / 4', '74%', '4', '2', '2'],
   ['Branch C', '₹3,24,500', '₹21,600', '89%', '86%', '1 / 4', '61%', '1', '1', '2'],
@@ -56,7 +59,7 @@ const branchStaff = {
   'Branch C': [['Manoj Iyer', 'Branch Head · Management', 60000, 85], ['Revathi Selvam', 'Accountant · Accounts', 35000, 80], ['Gowtham Babu', 'Admin Officer · Admin', 28000, 78], ['Nithya Murugan', 'Marketing Executive · Marketing', 26000, 81], ['Balaji Raj', 'Faculty · Hotel Management', 32000, 86], ['Deepa Pillai', 'Faculty · Paramedical', 34000, 73], ['Harish Krishnan', 'Clinical Instructor · Paramedical', 30000, 70]],
   'Branch D': [['Janani Nair', 'Branch Head · Management', 60000, 82], ['Mohan Babu', 'Accountant · Accounts', 35000, 77], ['Swathi Kumar', 'Admin Officer · Admin', 28000, 79], ['Ajay Natarajan', 'Marketing Executive · Marketing', 26000, 76], ['Pooja Devi', 'Faculty · Hotel Management', 32000, 83], ['Sathish Iyer', 'Faculty · Paramedical', 34000, 72], ['Yamini Selvam', 'Clinical Instructor · Paramedical', 30000, 68]],
 };
-const staffRecords = branches.flatMap(([branchName]) => branchStaff[branchName].map(([name, role, salary, kpi], index) => ({ name, role, branch: branchName, salary, kpi, fineCount: role.startsWith('Faculty') && index === 4 ? 1 : 0, joined: ['Aug 2024', 'Mar 2025', 'Apr 2025'][index % 3], phone: `900000${String(1000 + branches.findIndex((row) => row[0] === branchName) * 7 + index).padStart(4, '0')}` })));
+const staffRecords = demoBranches.flatMap(([branchName]) => branchStaff[branchName].map(([name, role, salary, kpi], index) => ({ name, role, branch: branchName, salary, kpi, fineCount: role.startsWith('Faculty') && index === 4 ? 1 : 0, joined: ['Aug 2024', 'Mar 2025', 'Apr 2025'][index % 3], phone: `900000${String(1000 + demoBranches.findIndex((row) => row[0] === branchName) * 7 + index).padStart(4, '0')}` })));
 const peopleRows = () => staffRecords.map((staff) => [`${staff.name} · ${staff.phone}`, staff.role, staff.branch, staff.joined, `₹${staff.salary.toLocaleString('en-IN')}`, String(staff.kpi), String(staff.fineCount)]);
 
 const pages = {
@@ -71,15 +74,15 @@ const pages = {
   practicals: ['Practicals & exams', 'Practical and assignment progress for every teacher, plus exams and university work.', ['ITEM', 'BRANCH', 'DATE', 'PROGRESS', 'STATUS'], [
     ['Food Production practical', 'Vellore', '11 Dec 2026', '28 / 30', 'Completed'], ['Microbiology lab record', 'Branch B', '12 Dec 2026', '24 / 25', 'Scheduled'], ['University exam documents', 'Branch D', '15 Dec 2026', 'Pending', 'Pending docs'],
   ]],
-  students: ['Students', 'Student records and fee status across all branches.', ['ID', 'STUDENT / PHONE', 'COURSE / YEAR / UNIVERSITY / BRANCH', 'COURSE FEE THIS YEAR', 'DUES', 'ACTION'], seedStudentRows(branches.map((row) => row[0]))],
+  students: ['Students', 'Student records and fee status across all branches.', ['ID', 'STUDENT / PHONE', 'COURSE / YEAR / UNIVERSITY / BRANCH', 'COURSE FEE THIS YEAR', 'DUES', 'ACTION'], seedStudentRows(demoBranches.map((row) => row[0]))],
   idcards: ['Student ID cards', 'Requests and print status for student identity cards.', ['STUDENT', 'BRANCH', 'CARD STATUS', 'UPDATED'], [
     ['OSM24018 · Nivetha S', 'Vellore', 'Print requested', '11 Dec 2026'], ['OSM24027 · Arun Kumar', 'Branch B', 'Ready to issue', '10 Dec 2026'], ['OSM23042 · S. Fathima', 'Branch D', 'Photo pending', '9 Dec 2026'],
   ]],
-  leads: ['Admissions pipeline', 'Enquiries from first contact to admission. Marking a lead Admitted creates the student record.', ['ENQUIRY', 'COURSE', 'OWNER', 'STATUS', 'NEXT FOLLOW-UP', 'ACTION'], seedLeadRows(branches.map((row) => row[0]))],
+  leads: ['Admissions pipeline', 'Enquiries from first contact to admission. Marking a lead Admitted creates the student record.', ['ENQUIRY', 'COURSE', 'OWNER', 'STATUS', 'NEXT FOLLOW-UP', 'ACTION'], seedLeadRows(demoBranches.map((row) => row[0]))],
   field: ['Field team (GPS)', 'Live positions of marketing staff and recent field visits.', ['STAFF', 'BRANCH', 'LATEST ACTIVITY', 'LOCATION', 'STATUS'], [
     ['Meena Selvam', 'Vellore', 'School visit · 10:15 AM', '9.18, 77.85', 'Live'], ['V. Ganesh', 'Branch B', 'Student enquiry · 11:40 AM', '9.45, 77.79', 'Recently active'], ['M. Revathi', 'Branch D', 'Follow-up visit · 12:05 PM', '9.92, 78.12', 'Recently active'],
   ]],
-  finance: ['Fees collection', 'Verified payments, due balances and collections by branch.', ['BRANCH', 'COLLECTED THIS MONTH', 'OVERDUE FEES', 'VERIFIED PAYMENTS'], branches.map((row) => [row[0], row[1], row[2], '12'])],
+  finance: ['Fees collection', 'Verified payments, due balances and collections by branch.', ['BRANCH', 'COLLECTED THIS MONTH', 'OVERDUE FEES', 'VERIFIED PAYMENTS'], demoBranches.map((row) => [row[0], row[1], row[2], '12'])],
   expenses: ['Expenses', 'Branch expense submissions and approval status.', ['DATE', 'BRANCH', 'ITEM', 'CATEGORY', 'AMOUNT', 'STATUS'], [
     ['11 Dec 2026', 'Vellore', 'Kitchen equipment repair', 'Maintenance', '₹18,500', 'Pending'], ['10 Dec 2026', 'Branch B', 'Laboratory supplies', 'Academic', '₹24,800', 'Pending'], ['9 Dec 2026', 'Branch D', 'Transport fuel', 'Travel', '₹8,400', 'Approved'],
   ]],
@@ -119,12 +122,11 @@ const pages = {
   ]],
 };
 
-export default function OwnerPages({ page, branch }) {
+export default function OwnerPages({ page, branch, branchId, branches: branchRecords = [], onBranchesChange = () => {} }) {
   const [query, setQuery] = useState('');
   const [notice, setNotice] = useState('');
   const [approvalFilter, setApprovalFilter] = useState('All waiting');
-  const [studentRows, setStudentRows] = useState(() => seedStudentRows(branches.map((row) => row[0])));
-  const [leadRows, setLeadRows] = useState(() => seedLeadRows(branches.map((row) => row[0])));
+  const [studentRows, setStudentRows] = useState(() => seedStudentRows(demoBranches.map((row) => row[0])));
   const [expenses, setExpenses] = useState([
     ['11 Dec 2026', 'Vellore', 'Kitchen equipment repair', 'Maintenance', '₹18,500', 'R. Prakash', 'Pending'],
     ['10 Dec 2026', 'Branch B', 'Laboratory supplies', 'Academic', '₹24,800', 'K. Selvam', 'Pending'],
@@ -147,9 +149,28 @@ export default function OwnerPages({ page, branch }) {
   ]);
   const [dialog, setDialog] = useState(null);
   const [selectedStudent, setSelectedStudent] = useState(null);
+  const [liveRows, setLiveRows] = useState([]);
+  const [liveState, setLiveState] = useState({ loading: false, error: '' });
+  useEffect(() => {
+    const endpoint = page === 'people' ? `/users${branchId ? `?branch=${encodeURIComponent(branchId)}` : ''}` : page === 'audit' ? `/audit-logs?limit=100${branchId ? `&branchId=${encodeURIComponent(branchId)}` : ''}` : null;
+    if (!endpoint) return;
+    setLiveState({ loading: true, error: '' });
+    apiRequest(endpoint).then((data) => {
+      const values = page === 'people' ? data.users.map((user) => [
+        `${user.name} · ${user.phone || user.email}`, `${user.role}${user.department ? ` · ${user.department}` : ''}`,
+        user.branch?.name || 'Head office', user.joinedOn ? new Date(user.joinedOn).toLocaleDateString() : '—',
+        `₹${Math.round(Number(user.salaryPaise || 0) / 100).toLocaleString('en-IN')}`, '—', '—',
+      ]) : data.logs.map((log) => [new Date(log.createdAt).toLocaleString(), log.user?.name || 'System', `${log.action} · ${log.entity}`]);
+      setLiveRows(values); setLiveState({ loading: false, error: '' });
+    }).catch((error) => setLiveState({ loading: false, error: error.message }));
+  }, [page, branchId]);
   if (page === 'overview') {
-    const visible = branch === 'All branches' ? branches : branches.filter((row) => row[0] === branch);
-    return <OwnerOverview branch={branch} rows={visible} />;
+    return <OwnerLiveOverview branchId={branchId} branch={branch} />;
+  }
+  const unconnectedPages = ['approvals', 'calendar', 'syllabus', 'practicals', 'students', 'idcards', 'leads', 'field', 'finance', 'expenses', 'budget', 'payroll', 'kpi', 'sop', 'tasks', 'leave', 'requests', 'issues', 'messages'];
+  if (unconnectedPages.includes(page)) {
+    const labels = { approvals: 'Approvals', calendar: 'Academic calendar', syllabus: 'Syllabus progress', practicals: 'Practicals & exams', students: 'Students', idcards: 'Student ID cards', leads: 'Admissions pipeline', field: 'Field team (GPS)', finance: 'Fees collection', expenses: 'Expenses', budget: 'Budget', payroll: 'Payroll', kpi: 'KPI, increments & incentives', sop: 'SOP & fines', tasks: 'To-do calendar', leave: 'Leave', requests: 'Needs & complaints', issues: 'Issues', messages: 'Messages' };
+    return <section className="role-content-card"><h1>{labels[page]}</h1><p>This page is not connected to MySQL yet because the backend has no data model or API for it. The sample rows are hidden so they cannot be mistaken for live records.</p></section>;
   }
   if (page === 'approvals') {
     const branchExpenses = expenses.filter((row) => row[6] === 'Pending' && (branch === 'All branches' || row[1] === branch));
@@ -220,7 +241,7 @@ export default function OwnerPages({ page, branch }) {
   if (page === 'practicals') return <OwnerPracticals branch={branch} />;
   if (['finance', 'budget', 'payroll', 'kpi'].includes(page)) return <OwnerBusinessPages page={page} branch={branch} staffRecords={staffRecords} />;
   const [title, description, headings, dataRows] = pages[page] || pages.overview;
-  const sourceRows = page === 'students' ? studentRows : page === 'leads' ? leadRows : dataRows;
+  const sourceRows = page === 'people' || page === 'audit' ? liveRows : page === 'students' ? studentRows : dataRows;
   const filteredRows = sourceRows.filter((row) => row.join(' ').toLowerCase().includes(query.toLowerCase()) && (branch === 'All branches' || row.join(' ').includes(branch)));
   const pageDescription = page === 'students' ? `${filteredRows.length} students in view.` : description;
   const admitFields = [
@@ -228,7 +249,7 @@ export default function OwnerPages({ page, branch }) {
     { name: 'phone', label: 'Phone (10 digits)', type: 'tel', required: true, pattern: '[0-9]{10}' },
     { name: 'course', label: 'Course', type: 'select', options: studentSpecs.map((item) => item.course) },
     { name: 'year', label: 'Year', type: 'select', options: ['1', '2', '3'] },
-    ...(branch === 'All branches' ? [{ name: 'branch', label: 'Branch', type: 'select', options: branches.map((row) => row[0]) }] : []),
+    ...(branch === 'All branches' ? [{ name: 'branch', label: 'Branch', type: 'select', options: demoBranches.map((row) => row[0]) }] : []),
   ];
   const openStudentFields = selectedStudent ? [
     { name: 'id', label: 'Student ID', value: selectedStudent[0], readOnly: true },
@@ -237,10 +258,11 @@ export default function OwnerPages({ page, branch }) {
     { name: 'fee', label: 'Course fee this year', value: selectedStudent[3], readOnly: true },
     { name: 'dues', label: 'Dues', value: selectedStudent[4], readOnly: true },
   ] : [];
+  if (page === 'settings') return <OwnerSettings onNotice={setNotice} branches={branchRecords} onBranchesChange={onBranchesChange} />;
   return <>
     <div className="role-page-heading"><div><h1>{title}</h1><p>{pageDescription}</p></div><div className="role-page-actions">{page === 'students' && <button className="role-action-button" onClick={() => setDialog({ kind: 'admitStudent' })}>Admit a student</button>}{['leave', 'requests'].includes(page) && <button className="role-action-button" onClick={() => setNotice('This action is displayed as a UI preview.')}>{page === 'leave' ? 'Request leave' : 'New need / complaint'}</button>}{page !== 'settings' && <button className="role-outline-button" onClick={() => setNotice('Excel export is shown as a UI preview.')}>⬇ Excel</button>}</div></div>
     {page === 'leads' && <div className="role-stat-grid role-small-stat-grid">{['New', 'Follow-up', 'Visited', 'Admitted', 'Lost'].map((stage) => <OwnerMetric key={stage} icon={stage[0]} label={stage.toUpperCase()} value={filteredRows.filter((row) => row[3] === stage).length} detail="Enquiries" />)}</div>}
-    {page === 'field' ? <OwnerFieldView branch={branch} /> : page === 'settings' ? <OwnerSettings onNotice={setNotice} /> : page === 'sop' ? <OwnerSop /> : <section className="role-content-card"><div className="role-table-toolbar"><label><span>⌕</span><input value={query} onChange={(event) => setQuery(event.target.value)} placeholder={page === 'students' ? 'Search name, phone, ID' : 'Search records'} /></label><span>{filteredRows.length} records</span></div><OwnerTable headings={headings} rows={page === 'students' ? filteredRows.map((row) => [...row.slice(0, 5), <button className="role-outline-button" key={row[0]} onClick={() => setSelectedStudent(row)}>Open</button>]) : page === 'leads' ? filteredRows.map((row) => [...row.slice(0, 5), row[5] === 'Followed up' ? <button className="role-outline-button" key={row[0]} onClick={() => { const index = leadRows.indexOf(row); const nextFollow = new Date(Date.now() + 3 * 86400000).toLocaleDateString('en-GB', { day: '2-digit', month: 'short', year: 'numeric' }); setLeadRows((current) => current.map((lead, leadIndex) => leadIndex === index ? [...lead.slice(0, 4), nextFollow, 'Follow-up set'] : lead)); }}>Follow up</button> : row[5]]) : filteredRows} /></section>}
+    {page === 'field' ? <OwnerFieldView branch={branch} /> : page === 'sop' ? <OwnerSop /> : <section className="role-content-card"><div className="role-table-toolbar"><label><span>⌕</span><input value={query} onChange={(event) => setQuery(event.target.value)} placeholder={page === 'students' ? 'Search name, phone, ID' : 'Search records'} /></label><span>{filteredRows.length} records</span></div>{liveState.loading ? <p aria-live="polite">Loading {page === 'people' ? 'staff' : 'audit logs'}…</p> : liveState.error ? <p role="alert">Could not load data: {liveState.error}</p> : <OwnerTable headings={headings} rows={filteredRows} />}</section>}
     {dialog?.kind === 'admitStudent' && <RoleActionDialog title="Admit a student" fields={admitFields} submitLabel="Admit" onClose={() => setDialog(null)} onSubmit={({ name, phone, course, year, branch: selectedBranch }) => {
       if (!name.trim()) return 'Enter the student name.';
       if (!/^\d{10}$/.test(phone)) return 'Phone must be 10 digits.';

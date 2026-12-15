@@ -70,9 +70,9 @@ arrow-erp/
 
 | Variable | Description | Default |
 |---|---|---|
-| `DATABASE_URL` | MySQL 8 connection string | `mysql://root:arrow_root_password@localhost:3306/arrow_erp` |
-| `JWT_ACCESS_SECRET` | Secret for signing short-lived access JWTs | — |
-| `JWT_REFRESH_SECRET` | Secret context for refresh token handling | — |
+| `DATABASE_URL` | MySQL 8 connection string | `mysql://root:your_password@localhost:3306/erp` |
+| `JWT_ACCESS_SECRET` | Secret for signing short-lived access JWTs | â€” |
+| `JWT_REFRESH_SECRET` | Secret context for refresh token handling | â€” |
 | `ACCESS_TTL` | Access token lifetime | `15m` |
 | `REFRESH_TTL_DAYS` | Refresh token lifetime in days | `7` |
 | `CLIENT_URL` | Allowed CORS origin & reset link base URL | `http://localhost:5173` |
@@ -80,6 +80,30 @@ arrow-erp/
 | `NODE_ENV` | `development`, `test`, or `production` | `development` |
 | `SEED_OWNER_PASSWORD` | Initial password for seeded owner account | `Demo@123` |
 | `TOTP_ENCRYPTION_KEY` | Key used for AES-256-GCM encryption of 2FA secrets | Derived fallback if omitted |
+
+## Owner dashboard API connection
+
+Copy `server/.env.example` to `server/.env`, set `DATABASE_URL` to your MySQL database, and generate unique `JWT_ACCESS_SECRET` and `JWT_REFRESH_SECRET` values. The database URL must percent-encode reserved password characters (for example, `&` as `%26` and `$` as `%24`). `docker-compose.yml` reads the root password from `MYSQL_ROOT_PASSWORD`; use an ignored `docker-compose.override.yml` for local-only credentials.
+
+The Owner frontend uses bearer access tokens with the refresh cookie. The current connected Owner data surfaces are branch selection/rename, staff records, policy settings, audit logs, and the branch/staff summary. Other Owner modules need their own Prisma records and APIs and currently show an explicit not-connected message instead of sample data.
+
+Server folders: `config/` contains environment and Prisma setup; `routes/` mounts API endpoints; `controllers/` handles HTTP responses; `services/` builds business summaries; `models/` reads data with Prisma; `middleware/` handles authentication, roles, branch scope, audit, and errors; `utils/` contains shared helpers; `prisma/` contains the schema, seed, and migrations.
+
+| Method | Endpoint | Access | Purpose |
+|---|---|---|---|
+| `POST` | `/api/auth/login` | Public | Owner credential login |
+| `POST` | `/api/auth/refresh` | Refresh cookie | Restore/rotate session |
+| `POST` | `/api/auth/logout` | Session cookie/token | End session |
+| `GET` | `/api/auth/me` | Authenticated | Current user |
+| `GET` | `/api/owner/summary` | Owner | Live branch/staff counts and recent audit entries |
+| `GET` | `/api/branches` | Authenticated, scoped | Branch selector data |
+| `PUT` | `/api/branches/:id` | Owner | Rename/update branch metadata |
+| `GET` | `/api/users` | Owner or head, scoped | Staff records |
+| `POST` | `/api/users` | Owner | Create staff account |
+| `GET` | `/api/settings` | Owner | Policy settings |
+| `PUT` | `/api/settings/:key` | Owner | Update a validated policy setting |
+| `GET` | `/api/audit-logs` | Owner | Paginated, filterable audit history |
+| `GET` | `/health` | Public | Service health |
 
 ## Architecture Notes
 

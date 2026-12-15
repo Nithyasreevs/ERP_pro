@@ -7,109 +7,2789 @@ datasource db {
   url      = env("DATABASE_URL")
 }
 
-enum Role {
-  OWNER
-  HEAD
-  ADMIN
-  ACCOUNTANT
-  TEACHER
+/// This table contains check constraints and requires additional setup for migrations. Visit https://pris.ly/d/check-constraints for more info.
+model academic_calendar_events {
+  id         BigInt                              @id @default(autoincrement()) @db.UnsignedBigInt
+  branch_id  BigInt?                             @db.UnsignedBigInt
+  title      String                              @db.VarChar(180)
+  event_type academic_calendar_events_event_type @default(Other)
+  from_date  DateTime                            @db.Date
+  to_date    DateTime                            @db.Date
+  notes      String?                             @db.Text
+  created_by BigInt?                             @db.UnsignedBigInt
+  created_at DateTime                            @default(now()) @db.DateTime(0)
+  updated_at DateTime                            @default(now()) @db.DateTime(0)
+  branches   branches?                           @relation(fields: [branch_id], references: [id], onDelete: Restrict, map: "fk_ace_branch")
+  users      users?                              @relation(fields: [created_by], references: [id], onDelete: Restrict, map: "fk_ace_created_by")
+
+  @@index([created_by], map: "fk_ace_created_by")
+  @@index([branch_id, from_date, to_date], map: "idx_ace_branch_dates")
 }
 
-model Branch {
-  id        String   @id @default(cuid())
-  name      String
-  code      String   @unique
-  latitude  Float?
-  longitude Float?
-  isActive  Boolean  @default(true)
-  createdAt DateTime @default(now())
-
-  users     User[]
-  auditLogs AuditLog[]
+/// This table contains check constraints and requires additional setup for migrations. Visit https://pris.ly/d/check-constraints for more info.
+model academic_years {
+  id                        BigInt                      @id @default(autoincrement()) @db.UnsignedBigInt
+  code                      String                      @unique(map: "uq_academic_years_code") @db.VarChar(16)
+  label                     String                      @db.VarChar(64)
+  start_date                DateTime                    @db.Date
+  end_date                  DateTime                    @db.Date
+  is_current                Boolean                     @default(false)
+  created_at                DateTime                    @default(now()) @db.DateTime(0)
+  updated_at                DateTime                    @default(now()) @db.DateTime(0)
+  course_fee_structures     course_fee_structures[]
+  practical_schedules       practical_schedules[]
+  staff_subject_assignments staff_subject_assignments[]
+  student_enrollments       student_enrollments[]
+  student_fee_plans         student_fee_plans[]
+  syllabus_completions      syllabus_completions[]
 }
 
-model User {
-  id                 String    @id @default(cuid())
-  name               String
-  email              String    @unique
-  phone              String?
-  passwordHash       String
-  role               Role
-  branchId           String?
-  department         String?
-  designation        String?
-  salaryPaise        BigInt    @default(0)
-  joinedOn           DateTime?
-  isActive           Boolean   @default(true)
-  mustChangePassword Boolean   @default(false)
-  failedLoginCount   Int       @default(0)
-  lockedUntil        DateTime?
-  twoFactorEnabled   Boolean   @default(false)
-  twoFactorSecret    String?   @db.Text
-  createdAt          DateTime  @default(now())
-  updatedAt          DateTime  @updatedAt
+/// This table contains check constraints and requires additional setup for migrations. Visit https://pris.ly/d/check-constraints for more info.
+model admission_applications {
+  id                                                                      BigInt                         @id @default(autoincrement()) @db.UnsignedBigInt
+  branch_id                                                               BigInt                         @db.UnsignedBigInt
+  student_id                                                              BigInt?                        @db.UnsignedBigInt
+  photo_attachment_id                                                     BigInt?                        @db.UnsignedBigInt
+  signature_attachment_id                                                 BigInt?                        @db.UnsignedBigInt
+  applicant_name                                                          String                         @db.VarChar(120)
+  gender                                                                  admission_applications_gender?
+  dob                                                                     DateTime?                      @db.Date
+  blood_group_id                                                          BigInt?                        @db.UnsignedBigInt
+  religion_id                                                             BigInt?                        @db.UnsignedBigInt
+  caste                                                                   String?                        @db.VarChar(64)
+  aadhar_number                                                           String?                        @db.Char(12)
+  course_id                                                               BigInt?                        @db.UnsignedBigInt
+  student_phone                                                           String?                        @db.VarChar(20)
+  parent_phone                                                            String?                        @db.VarChar(20)
+  address                                                                 String?                        @db.Text
+  father_name                                                             String?                        @db.VarChar(120)
+  father_occupation                                                       String?                        @db.VarChar(100)
+  mother_name                                                             String?                        @db.VarChar(120)
+  mother_occupation                                                       String?                        @db.VarChar(100)
+  school_name                                                             String?                        @db.VarChar(150)
+  education_qualification                                                 String?                        @db.VarChar(100)
+  application_fee                                                         Decimal                        @default(0.00) @db.Decimal(12, 2)
+  status                                                                  admission_applications_status  @default(Submitted)
+  applied_on                                                              DateTime                       @db.Date
+  created_by                                                              BigInt?                        @db.UnsignedBigInt
+  created_at                                                              DateTime                       @default(now()) @db.DateTime(0)
+  updated_at                                                              DateTime                       @default(now()) @db.DateTime(0)
+  deleted_at                                                              DateTime?                      @db.DateTime(0)
+  lookup_values_admission_applications_blood_group_idTolookup_values      lookup_values?                 @relation("admission_applications_blood_group_idTolookup_values", fields: [blood_group_id], references: [id], onDelete: Restrict, map: "fk_aa_blood")
+  branches                                                                branches                       @relation(fields: [branch_id], references: [id], map: "fk_aa_branch")
+  courses                                                                 courses?                       @relation(fields: [course_id], references: [id], onDelete: Restrict, map: "fk_aa_course")
+  users                                                                   users?                         @relation(fields: [created_by], references: [id], onDelete: Restrict, map: "fk_aa_created_by")
+  attachments_admission_applications_photo_attachment_idToattachments     attachments?                   @relation("admission_applications_photo_attachment_idToattachments", fields: [photo_attachment_id], references: [id], onDelete: Restrict, map: "fk_aa_photo")
+  lookup_values_admission_applications_religion_idTolookup_values         lookup_values?                 @relation("admission_applications_religion_idTolookup_values", fields: [religion_id], references: [id], onDelete: Restrict, map: "fk_aa_religion")
+  attachments_admission_applications_signature_attachment_idToattachments attachments?                   @relation("admission_applications_signature_attachment_idToattachments", fields: [signature_attachment_id], references: [id], onDelete: Restrict, map: "fk_aa_sign")
+  students                                                                students?                      @relation(fields: [student_id], references: [id], onDelete: Restrict, map: "fk_aa_student")
+  student_documents                                                       student_documents[]
+  student_id_cards                                                        student_id_cards[]
 
-  branch              Branch?              @relation(fields: [branchId], references: [id])
-  refreshTokens       RefreshToken[]
-  passwordResetTokens PasswordResetToken[]
-  auditLogs           AuditLog[]
-
-  @@index([email])
-  @@index([branchId])
+  @@index([blood_group_id], map: "fk_aa_blood")
+  @@index([course_id], map: "fk_aa_course")
+  @@index([created_by], map: "fk_aa_created_by")
+  @@index([photo_attachment_id], map: "fk_aa_photo")
+  @@index([religion_id], map: "fk_aa_religion")
+  @@index([signature_attachment_id], map: "fk_aa_sign")
+  @@index([branch_id, status], map: "idx_adm_app_branch_status")
+  @@index([student_id], map: "idx_adm_app_student")
 }
 
-model RefreshToken {
-  id        String    @id @default(cuid())
-  userId    String
-  tokenHash String    @unique
-  userAgent String?   @db.VarChar(512)
-  ip        String?   @db.VarChar(64)
-  expiresAt DateTime
-  revokedAt DateTime?
-  createdAt DateTime  @default(now())
+model approval_actions {
+  id          BigInt                       @id @default(autoincrement()) @db.UnsignedBigInt
+  branch_id   BigInt?                      @db.UnsignedBigInt
+  entity_type approval_actions_entity_type
+  entity_id   BigInt                       @db.UnsignedBigInt
+  action      approval_actions_action
+  acted_by    BigInt                       @db.UnsignedBigInt
+  remarks     String?                      @db.Text
+  acted_at    DateTime                     @default(now()) @db.DateTime(0)
+  created_at  DateTime                     @default(now()) @db.DateTime(0)
+  updated_at  DateTime                     @default(now()) @db.DateTime(0)
+  users       users                        @relation(fields: [acted_by], references: [id], map: "fk_appr_actor")
+  branches    branches?                    @relation(fields: [branch_id], references: [id], onDelete: Restrict, map: "fk_appr_branch")
 
-  user User @relation(fields: [userId], references: [id], onDelete: Cascade)
-
-  @@index([userId])
+  @@index([acted_by], map: "fk_appr_actor")
+  @@index([branch_id], map: "idx_aa_branch")
+  @@index([entity_type, entity_id], map: "idx_aa_entity")
 }
 
-model PasswordResetToken {
-  id        String    @id @default(cuid())
-  userId    String
-  tokenHash String    @unique
-  expiresAt DateTime
-  usedAt    DateTime?
+/// This table contains check constraints and requires additional setup for migrations. Visit https://pris.ly/d/check-constraints for more info.
+model assessment_scores {
+  id             BigInt      @id @default(autoincrement()) @db.UnsignedBigInt
+  branch_id      BigInt      @db.UnsignedBigInt
+  assessment_id  BigInt      @db.UnsignedBigInt
+  student_id     BigInt      @db.UnsignedBigInt
+  marks_obtained Decimal     @db.Decimal(6, 2)
+  remarks        String?     @db.VarChar(255)
+  recorded_by    BigInt?     @db.UnsignedBigInt
+  created_at     DateTime    @default(now()) @db.DateTime(0)
+  updated_at     DateTime    @default(now()) @db.DateTime(0)
+  assessments    assessments @relation(fields: [assessment_id], references: [id], map: "fk_as_assess")
+  branches       branches    @relation(fields: [branch_id], references: [id], map: "fk_as_branch")
+  users          users?      @relation(fields: [recorded_by], references: [id], onDelete: Restrict, map: "fk_as_recorded_by")
+  students       students    @relation(fields: [student_id], references: [id], map: "fk_as_student")
 
-  user User @relation(fields: [userId], references: [id], onDelete: Cascade)
-
-  @@index([userId])
+  @@unique([assessment_id, student_id], map: "uq_as_assess_student")
+  @@index([recorded_by], map: "fk_as_recorded_by")
+  @@index([branch_id], map: "idx_as_branch")
+  @@index([student_id], map: "idx_as_student")
 }
 
-model Setting {
-  id        String   @id @default(cuid())
-  key       String   @unique
-  value     Json
-  updatedBy String?
-  updatedAt DateTime @updatedAt
+/// This table contains check constraints and requires additional setup for migrations. Visit https://pris.ly/d/check-constraints for more info.
+model assessments {
+  id                BigInt              @id @default(autoincrement()) @db.UnsignedBigInt
+  branch_id         BigInt              @db.UnsignedBigInt
+  exam_id           BigInt?             @db.UnsignedBigInt
+  course_id         BigInt              @db.UnsignedBigInt
+  subject_id        BigInt?             @db.UnsignedBigInt
+  title             String              @db.VarChar(150)
+  max_marks         Decimal             @default(100.00) @db.Decimal(6, 2)
+  assessment_date   DateTime?           @db.Date
+  created_by        BigInt?             @db.UnsignedBigInt
+  created_at        DateTime            @default(now()) @db.DateTime(0)
+  updated_at        DateTime            @default(now()) @db.DateTime(0)
+  assessment_scores assessment_scores[]
+  branches          branches            @relation(fields: [branch_id], references: [id], map: "fk_assess_branch")
+  courses           courses             @relation(fields: [course_id], references: [id], map: "fk_assess_course")
+  users             users?              @relation(fields: [created_by], references: [id], onDelete: Restrict, map: "fk_assess_created_by")
+  exams             exams?              @relation(fields: [exam_id], references: [id], onDelete: Restrict, map: "fk_assess_exam")
+  subjects          subjects?           @relation(fields: [subject_id], references: [id], onDelete: Restrict, map: "fk_assess_subject")
+
+  @@index([course_id], map: "fk_assess_course")
+  @@index([created_by], map: "fk_assess_created_by")
+  @@index([exam_id], map: "fk_assess_exam")
+  @@index([subject_id], map: "fk_assess_subject")
+  @@index([branch_id, course_id], map: "idx_assess_branch_course")
 }
 
-model AuditLog {
-  id        String   @id @default(cuid())
-  userId    String?
-  userRole  String?
-  branchId  String?
-  action    String
-  entity    String
-  entityId  String?
-  oldValue  Json?
-  newValue  Json?
-  ip        String?  @db.VarChar(64)
-  createdAt DateTime @default(now())
+/// This table contains check constraints and requires additional setup for migrations. Visit https://pris.ly/d/check-constraints for more info.
+model assignments {
+  id                  BigInt       @id @default(autoincrement()) @db.UnsignedBigInt
+  branch_id           BigInt       @db.UnsignedBigInt
+  teacher_id          BigInt       @db.UnsignedBigInt
+  subject_id          BigInt       @db.UnsignedBigInt
+  week_start          DateTime     @db.Date
+  title               String       @db.VarChar(200)
+  details             String?      @db.Text
+  due_date            DateTime     @db.Date
+  remarks             String?      @db.Text
+  updated_on          DateTime     @db.Date
+  proof_attachment_id BigInt?      @db.UnsignedBigInt
+  created_by          BigInt?      @db.UnsignedBigInt
+  created_at          DateTime     @default(now()) @db.DateTime(0)
+  updated_at          DateTime     @default(now()) @db.DateTime(0)
+  deleted_at          DateTime?    @db.DateTime(0)
+  branches            branches     @relation(fields: [branch_id], references: [id], map: "fk_asg_branch")
+  users               users?       @relation(fields: [created_by], references: [id], onDelete: Restrict, map: "fk_asg_created_by")
+  attachments         attachments? @relation(fields: [proof_attachment_id], references: [id], onDelete: Restrict, map: "fk_asg_proof")
+  subjects            subjects     @relation(fields: [subject_id], references: [id], map: "fk_asg_subject")
+  staff               staff        @relation(fields: [teacher_id], references: [id], map: "fk_asg_teacher")
 
-  user   User?   @relation(fields: [userId], references: [id], onDelete: SetNull)
-  branch Branch? @relation(fields: [branchId], references: [id], onDelete: SetNull)
+  @@unique([teacher_id, subject_id, week_start], map: "uq_asg_teacher_subj_week")
+  @@index([created_by], map: "fk_asg_created_by")
+  @@index([proof_attachment_id], map: "fk_asg_proof")
+  @@index([subject_id], map: "fk_asg_subject")
+  @@index([branch_id, week_start], map: "idx_asg_branch_week")
+}
 
-  @@index([createdAt])
-  @@index([userId])
-  @@index([branchId])
+model attachments {
+  id                                                                                 BigInt                   @id @default(autoincrement()) @db.UnsignedBigInt
+  branch_id                                                                          BigInt?                  @db.UnsignedBigInt
+  owner_type                                                                         String                   @db.VarChar(64)
+  owner_id                                                                           BigInt                   @db.UnsignedBigInt
+  file_name                                                                          String                   @db.VarChar(255)
+  mime_type                                                                          String                   @db.VarChar(100)
+  size_bytes                                                                         BigInt                   @default(0) @db.UnsignedBigInt
+  storage_path                                                                       String                   @db.VarChar(512)
+  uploaded_by                                                                        BigInt?                  @db.UnsignedBigInt
+  created_at                                                                         DateTime                 @default(now()) @db.DateTime(0)
+  updated_at                                                                         DateTime                 @default(now()) @db.DateTime(0)
+  deleted_at                                                                         DateTime?                @db.DateTime(0)
+  admission_applications_admission_applications_photo_attachment_idToattachments     admission_applications[] @relation("admission_applications_photo_attachment_idToattachments")
+  admission_applications_admission_applications_signature_attachment_idToattachments admission_applications[] @relation("admission_applications_signature_attachment_idToattachments")
+  assignments                                                                        assignments[]
+  branches                                                                           branches?                @relation(fields: [branch_id], references: [id], onDelete: Restrict, map: "fk_attachments_branch")
+  users                                                                              users?                   @relation(fields: [uploaded_by], references: [id], onDelete: Restrict, map: "fk_attachments_uploaded_by")
+  classes                                                                            classes[]
+  exam_checklist_items                                                               exam_checklist_items[]
+  exam_hall_tickets                                                                  exam_hall_tickets[]
+  expenses                                                                           expenses[]
+  fee_payments                                                                       fee_payments[]
+  fines                                                                              fines[]
+  practical_schedules                                                                practical_schedules[]
+  staff_requests                                                                     staff_requests[]
+  student_documents                                                                  student_documents[]
+  students_students_photo_attachment_idToattachments                                 students[]               @relation("students_photo_attachment_idToattachments")
+  students_students_signature_attachment_idToattachments                             students[]               @relation("students_signature_attachment_idToattachments")
+  syllabus_completions                                                               syllabus_completions[]
+  tasks                                                                              tasks[]
+
+  @@index([uploaded_by], map: "fk_attachments_uploaded_by")
+  @@index([branch_id], map: "idx_attachments_branch")
+  @@index([owner_type, owner_id], map: "idx_attachments_owner")
+}
+
+model audit_logs {
+  id          BigInt    @id @default(autoincrement()) @db.UnsignedBigInt
+  user_id     BigInt?   @db.UnsignedBigInt
+  role_id     BigInt?   @db.UnsignedBigInt
+  branch_id   BigInt?   @db.UnsignedBigInt
+  action      String    @db.VarChar(120)
+  entity_type String    @db.VarChar(64)
+  entity_id   String?   @db.VarChar(64)
+  old_value   Json?
+  new_value   Json?
+  ip          String?   @db.VarChar(45)
+  created_at  DateTime  @default(now()) @db.DateTime(0)
+  updated_at  DateTime  @default(now()) @db.DateTime(0)
+  branches    branches? @relation(fields: [branch_id], references: [id], onDelete: Restrict, map: "fk_audit_logs_branch")
+  roles       roles?    @relation(fields: [role_id], references: [id], onDelete: Restrict, map: "fk_audit_logs_role")
+  users       users?    @relation(fields: [user_id], references: [id], onDelete: Restrict, map: "fk_audit_logs_user")
+
+  @@index([role_id], map: "fk_audit_logs_role")
+  @@index([branch_id, created_at], map: "idx_audit_logs_branch_date")
+  @@index([entity_type, entity_id], map: "idx_audit_logs_entity")
+  @@index([user_id, created_at], map: "idx_audit_logs_user_date")
+}
+
+/// This table contains check constraints and requires additional setup for migrations. Visit https://pris.ly/d/check-constraints for more info.
+model bank_deposits {
+  id                                    BigInt                     @id @default(autoincrement()) @db.UnsignedBigInt
+  branch_id                             BigInt                     @db.UnsignedBigInt
+  deposit_date                          DateTime                   @db.Date
+  amount                                Decimal                    @db.Decimal(12, 2)
+  deposit_mode                          bank_deposits_deposit_mode @default(Cash)
+  reference_no                          String?                    @db.VarChar(120)
+  student_id                            BigInt?                    @db.UnsignedBigInt
+  entered_by                            BigInt                     @db.UnsignedBigInt
+  status                                bank_deposits_status       @default(Draft)
+  submitted_on                          DateTime?                  @db.Date
+  created_by                            BigInt?                    @db.UnsignedBigInt
+  created_at                            DateTime                   @default(now()) @db.DateTime(0)
+  updated_at                            DateTime                   @default(now()) @db.DateTime(0)
+  deleted_at                            DateTime?                  @db.DateTime(0)
+  branches                              branches                   @relation(fields: [branch_id], references: [id], map: "fk_bd_branch")
+  users_bank_deposits_created_byTousers users?                     @relation("bank_deposits_created_byTousers", fields: [created_by], references: [id], onDelete: Restrict, map: "fk_bd_created_by")
+  users_bank_deposits_entered_byTousers users                      @relation("bank_deposits_entered_byTousers", fields: [entered_by], references: [id], map: "fk_bd_entered_by")
+  students                              students?                  @relation(fields: [student_id], references: [id], onDelete: Restrict, map: "fk_bd_student")
+
+  @@index([created_by], map: "fk_bd_created_by")
+  @@index([entered_by], map: "fk_bd_entered_by")
+  @@index([student_id], map: "fk_bd_student")
+  @@index([branch_id, deposit_date], map: "idx_bd_branch_date")
+}
+
+/// This table contains check constraints and requires additional setup for migrations. Visit https://pris.ly/d/check-constraints for more info.
+model branch_rent_payments {
+  id            BigInt                      @id @default(autoincrement()) @db.UnsignedBigInt
+  branch_id     BigInt                      @db.UnsignedBigInt
+  rent_month    String                      @db.Char(7)
+  building_name String                      @db.VarChar(150)
+  landlord_name String?                     @db.VarChar(120)
+  amount        Decimal                     @db.Decimal(12, 2)
+  due_date      DateTime?                   @db.Date
+  status        branch_rent_payments_status @default(Due)
+  paid_on       DateTime?                   @db.Date
+  created_by    BigInt?                     @db.UnsignedBigInt
+  created_at    DateTime                    @default(now()) @db.DateTime(0)
+  updated_at    DateTime                    @default(now()) @db.DateTime(0)
+  deleted_at    DateTime?                   @db.DateTime(0)
+  branches      branches                    @relation(fields: [branch_id], references: [id], map: "fk_brp_branch")
+  users         users?                      @relation(fields: [created_by], references: [id], onDelete: Restrict, map: "fk_brp_created_by")
+
+  @@index([created_by], map: "fk_brp_created_by")
+  @@index([branch_id, rent_month], map: "idx_brp_branch_month")
+}
+
+model branches {
+  id                               BigInt                      @id @default(autoincrement()) @db.UnsignedBigInt
+  code                             String                      @unique(map: "uq_branches_code") @db.VarChar(16)
+  name                             String                      @db.VarChar(120)
+  address                          String?                     @db.VarChar(255)
+  city                             String?                     @db.VarChar(100)
+  phone                            String?                     @db.VarChar(20)
+  latitude                         Decimal?                    @db.Decimal(10, 7)
+  longitude                        Decimal?                    @db.Decimal(10, 7)
+  geofence_radius_m                Int                         @default(250) @db.UnsignedInt
+  id_card_address                  String?                     @db.VarChar(255)
+  cash_start_date                  DateTime?                   @db.Date
+  syllabus_base_date               DateTime?                   @db.Date
+  is_active                        Boolean                     @default(true)
+  created_by                       BigInt?                     @db.UnsignedBigInt
+  created_at                       DateTime                    @default(now()) @db.DateTime(0)
+  updated_at                       DateTime                    @default(now()) @db.DateTime(0)
+  deleted_at                       DateTime?                   @db.DateTime(0)
+  academic_calendar_events         academic_calendar_events[]
+  admission_applications           admission_applications[]
+  approval_actions                 approval_actions[]
+  assessment_scores                assessment_scores[]
+  assessments                      assessments[]
+  assignments                      assignments[]
+  attachments                      attachments[]
+  audit_logs                       audit_logs[]
+  bank_deposits                    bank_deposits[]
+  branch_rent_payments             branch_rent_payments[]
+  users_branches_created_byTousers users?                      @relation("branches_created_byTousers", fields: [created_by], references: [id], onDelete: Restrict, map: "fk_branches_created_by")
+  budgets                          budgets[]
+  building_approvals               building_approvals[]
+  class_attendance                 class_attendance[]
+  classes                          classes[]
+  daily_cash_closings              daily_cash_closings[]
+  distribution_logs                distribution_logs[]
+  document_sequences               document_sequences[]
+  exam_checklist_items             exam_checklist_items[]
+  exam_hall_tickets                exam_hall_tickets[]
+  exams                            exams[]
+  expenses                         expenses[]
+  fee_payment_allocations          fee_payment_allocations[]
+  fee_payments                     fee_payments[]
+  field_gps_points                 field_gps_points[]
+  field_visit_logs                 field_visit_logs[]
+  field_visit_students             field_visit_students[]
+  fines                            fines[]
+  holidays                         holidays[]
+  id_card_settings                 id_card_settings?
+  inventory_items                  inventory_items[]
+  issues                           issues[]
+  kpi_scores                       kpi_scores[]
+  lead_followups                   lead_followups[]
+  leads                            leads[]
+  leave_balances                   leave_balances[]
+  leave_requests                   leave_requests[]
+  maintenance_requests             maintenance_requests[]
+  marketing_targets                marketing_targets[]
+  message_outbox                   message_outbox[]
+  payroll_runs                     payroll_runs[]
+  payslips                         payslips[]
+  placement_partners               placement_partners[]
+  placements                       placements[]
+  practical_schedules              practical_schedules[]
+  purchase_requirements            purchase_requirements[]
+  referrals                        referrals[]
+  school_visits                    school_visits[]
+  staff                            staff[]
+  staff_attendance                 staff_attendance[]
+  staff_decisions                  staff_decisions[]
+  staff_requests                   staff_requests[]
+  staff_subject_assignments        staff_subject_assignments[]
+  student_daily_attendance         student_daily_attendance[]
+  student_documents                student_documents[]
+  student_enrollments              student_enrollments[]
+  student_fee_plans                student_fee_plans[]
+  student_id_cards                 student_id_cards[]
+  student_queries                  student_queries[]
+  students                         students[]
+  syllabus_completions             syllabus_completions[]
+  system_settings                  system_settings[]
+  tasks                            tasks[]
+  tele_call_logs                   tele_call_logs[]
+  tele_calling_prospects           tele_calling_prospects[]
+  users_users_branch_idTobranches  users[]                     @relation("users_branch_idTobranches")
+
+  @@index([created_by], map: "fk_branches_created_by")
+  @@index([is_active], map: "idx_branches_active")
+}
+
+/// This table contains check constraints and requires additional setup for migrations. Visit https://pris.ly/d/check-constraints for more info.
+model budgets {
+  id                 BigInt             @id @default(autoincrement()) @db.UnsignedBigInt
+  branch_id          BigInt             @db.UnsignedBigInt
+  period_ym          String             @default("DEFAULT") @db.Char(7)
+  category_id        BigInt             @db.UnsignedBigInt
+  amount             Decimal            @default(0.00) @db.Decimal(12, 2)
+  created_by         BigInt?            @db.UnsignedBigInt
+  created_at         DateTime           @default(now()) @db.DateTime(0)
+  updated_at         DateTime           @default(now()) @db.DateTime(0)
+  branches           branches           @relation(fields: [branch_id], references: [id], map: "fk_bud_branch")
+  expense_categories expense_categories @relation(fields: [category_id], references: [id], map: "fk_bud_cat")
+  users              users?             @relation(fields: [created_by], references: [id], onDelete: Restrict, map: "fk_bud_created_by")
+
+  @@unique([branch_id, period_ym, category_id], map: "uq_budgets")
+  @@index([category_id], map: "fk_bud_cat")
+  @@index([created_by], map: "fk_bud_created_by")
+  @@index([branch_id, period_ym], map: "idx_budgets_branch_period")
+}
+
+/// This table contains check constraints and requires additional setup for migrations. Visit https://pris.ly/d/check-constraints for more info.
+model building_approvals {
+  id            BigInt                    @id @default(autoincrement()) @db.UnsignedBigInt
+  branch_id     BigInt                    @db.UnsignedBigInt
+  title         String                    @db.VarChar(180)
+  authority_id  BigInt                    @db.UnsignedBigInt
+  applied_on    DateTime?                 @db.Date
+  valid_till    DateTime?                 @db.Date
+  status        building_approvals_status @default(Applied)
+  notes         String?                   @db.Text
+  created_by    BigInt?                   @db.UnsignedBigInt
+  created_at    DateTime                  @default(now()) @db.DateTime(0)
+  updated_at    DateTime                  @default(now()) @db.DateTime(0)
+  deleted_at    DateTime?                 @db.DateTime(0)
+  lookup_values lookup_values             @relation(fields: [authority_id], references: [id], map: "fk_ba_auth")
+  branches      branches                  @relation(fields: [branch_id], references: [id], map: "fk_ba_branch")
+  users         users?                    @relation(fields: [created_by], references: [id], onDelete: Restrict, map: "fk_ba_created_by")
+
+  @@index([authority_id], map: "fk_ba_auth")
+  @@index([created_by], map: "fk_ba_created_by")
+  @@index([branch_id, status, valid_till], map: "idx_ba_branch_status")
+}
+
+model class_attendance {
+  id         BigInt                  @id @default(autoincrement()) @db.UnsignedBigInt
+  branch_id  BigInt                  @db.UnsignedBigInt
+  class_id   BigInt                  @db.UnsignedBigInt
+  student_id BigInt                  @db.UnsignedBigInt
+  status     class_attendance_status @default(Present)
+  created_by BigInt?                 @db.UnsignedBigInt
+  created_at DateTime                @default(now()) @db.DateTime(0)
+  updated_at DateTime                @default(now()) @db.DateTime(0)
+  branches   branches                @relation(fields: [branch_id], references: [id], map: "fk_ca_branch")
+  classes    classes                 @relation(fields: [class_id], references: [id], map: "fk_ca_class")
+  users      users?                  @relation(fields: [created_by], references: [id], onDelete: Restrict, map: "fk_ca_created_by")
+  students   students                @relation(fields: [student_id], references: [id], map: "fk_ca_student")
+
+  @@unique([class_id, student_id], map: "uq_class_attendance")
+  @@index([created_by], map: "fk_ca_created_by")
+  @@index([branch_id], map: "idx_ca_branch")
+  @@index([student_id], map: "idx_ca_student")
+}
+
+/// This table contains check constraints and requires additional setup for migrations. Visit https://pris.ly/d/check-constraints for more info.
+model classes {
+  id                   BigInt                 @id @default(autoincrement()) @db.UnsignedBigInt
+  branch_id            BigInt                 @db.UnsignedBigInt
+  class_date           DateTime               @db.Date
+  class_time           DateTime               @db.Time(0)
+  course_id            BigInt                 @db.UnsignedBigInt
+  year_no              Int                    @db.UnsignedTinyInt
+  subject_id           BigInt                 @db.UnsignedBigInt
+  teacher_id           BigInt                 @db.UnsignedBigInt
+  topic                String?                @db.VarChar(200)
+  class_type           classes_class_type
+  status               classes_status         @default(Planned)
+  total_students       Int                    @default(0) @db.UnsignedInt
+  present_count        Int                    @default(0) @db.UnsignedInt
+  proof_attachment_id  BigInt?                @db.UnsignedBigInt
+  note                 String?                @db.VarChar(255)
+  marked_at            DateTime?              @db.DateTime(0)
+  created_by           BigInt?                @db.UnsignedBigInt
+  created_at           DateTime               @default(now()) @db.DateTime(0)
+  updated_at           DateTime               @default(now()) @db.DateTime(0)
+  deleted_at           DateTime?              @db.DateTime(0)
+  class_attendance     class_attendance[]
+  branches             branches               @relation(fields: [branch_id], references: [id], map: "fk_cl_branch")
+  courses              courses                @relation(fields: [course_id], references: [id], map: "fk_cl_course")
+  users                users?                 @relation(fields: [created_by], references: [id], onDelete: Restrict, map: "fk_cl_created_by")
+  attachments          attachments?           @relation(fields: [proof_attachment_id], references: [id], onDelete: Restrict, map: "fk_cl_proof")
+  subjects             subjects               @relation(fields: [subject_id], references: [id], map: "fk_cl_subject")
+  staff                staff                  @relation(fields: [teacher_id], references: [id], map: "fk_cl_teacher")
+  syllabus_completions syllabus_completions[]
+
+  @@index([course_id], map: "fk_cl_course")
+  @@index([created_by], map: "fk_cl_created_by")
+  @@index([proof_attachment_id], map: "fk_cl_proof")
+  @@index([subject_id], map: "fk_cl_subject")
+  @@index([branch_id, class_date], map: "idx_classes_branch_date")
+  @@index([teacher_id, class_date], map: "idx_classes_teacher_date")
+}
+
+/// This table contains check constraints and requires additional setup for migrations. Visit https://pris.ly/d/check-constraints for more info.
+model course_fee_structures {
+  id               BigInt                            @id @default(autoincrement()) @db.UnsignedBigInt
+  course_id        BigInt                            @db.UnsignedBigInt
+  academic_year_id BigInt                            @db.UnsignedBigInt
+  fee_type_id      BigInt                            @db.UnsignedBigInt
+  amount           Decimal                           @db.Decimal(12, 2)
+  applies_per      course_fee_structures_applies_per
+  created_at       DateTime                          @default(now()) @db.DateTime(0)
+  updated_at       DateTime                          @default(now()) @db.DateTime(0)
+  academic_years   academic_years                    @relation(fields: [academic_year_id], references: [id], map: "fk_cfs_ay")
+  courses          courses                           @relation(fields: [course_id], references: [id], map: "fk_cfs_course")
+  fee_types        fee_types                         @relation(fields: [fee_type_id], references: [id], map: "fk_cfs_fee_type")
+
+  @@unique([course_id, academic_year_id, fee_type_id], map: "uq_cfs")
+  @@index([academic_year_id], map: "fk_cfs_ay")
+  @@index([fee_type_id], map: "fk_cfs_fee_type")
+}
+
+model course_universities {
+  id            BigInt       @id @default(autoincrement()) @db.UnsignedBigInt
+  course_id     BigInt       @db.UnsignedBigInt
+  university_id BigInt       @db.UnsignedBigInt
+  is_default    Boolean      @default(false)
+  created_at    DateTime     @default(now()) @db.DateTime(0)
+  updated_at    DateTime     @default(now()) @db.DateTime(0)
+  courses       courses      @relation(fields: [course_id], references: [id], map: "fk_cu_course")
+  universities  universities @relation(fields: [university_id], references: [id], map: "fk_cu_university")
+
+  @@unique([course_id, university_id], map: "uq_course_universities")
+  @@index([university_id], map: "fk_cu_university")
+}
+
+/// This table contains check constraints and requires additional setup for migrations. Visit https://pris.ly/d/check-constraints for more info.
+model courses {
+  id                        BigInt                      @id @default(autoincrement()) @db.UnsignedBigInt
+  code                      String                      @unique(map: "uq_courses_code") @db.VarChar(32)
+  name                      String                      @unique(map: "uq_courses_name") @db.VarChar(150)
+  department_id             BigInt                      @db.UnsignedBigInt
+  duration_years            Int                         @db.UnsignedTinyInt
+  is_active                 Boolean                     @default(true)
+  created_at                DateTime                    @default(now()) @db.DateTime(0)
+  updated_at                DateTime                    @default(now()) @db.DateTime(0)
+  admission_applications    admission_applications[]
+  assessments               assessments[]
+  classes                   classes[]
+  course_fee_structures     course_fee_structures[]
+  course_universities       course_universities[]
+  departments               departments                 @relation(fields: [department_id], references: [id], map: "fk_courses_department")
+  leads                     leads[]
+  referrals                 referrals[]
+  semesters                 semesters[]
+  staff_subject_assignments staff_subject_assignments[]
+  students                  students[]
+  subjects                  subjects[]
+  tele_calling_prospects    tele_calling_prospects[]
+
+  @@index([department_id], map: "fk_courses_department")
+}
+
+/// This table contains check constraints and requires additional setup for migrations. Visit https://pris.ly/d/check-constraints for more info.
+model daily_cash_closings {
+  id                                           BigInt                      @id @default(autoincrement()) @db.UnsignedBigInt
+  branch_id                                    BigInt                      @db.UnsignedBigInt
+  closing_date                                 DateTime                    @db.Date
+  expected_close                               Decimal                     @db.Decimal(12, 2)
+  counted_total                                Decimal                     @db.Decimal(12, 2)
+  held_by                                      daily_cash_closings_held_by
+  holder_staff_id                              BigInt?                     @db.UnsignedBigInt
+  recorded_by                                  BigInt                      @db.UnsignedBigInt
+  recorded_on                                  DateTime                    @db.Date
+  created_by                                   BigInt?                     @db.UnsignedBigInt
+  created_at                                   DateTime                    @default(now()) @db.DateTime(0)
+  updated_at                                   DateTime                    @default(now()) @db.DateTime(0)
+  branches                                     branches                    @relation(fields: [branch_id], references: [id], map: "fk_dcc_branch")
+  users_daily_cash_closings_created_byTousers  users?                      @relation("daily_cash_closings_created_byTousers", fields: [created_by], references: [id], onDelete: Restrict, map: "fk_dcc_created_by")
+  staff                                        staff?                      @relation(fields: [holder_staff_id], references: [id], onDelete: Restrict, map: "fk_dcc_holder")
+  users_daily_cash_closings_recorded_byTousers users                       @relation("daily_cash_closings_recorded_byTousers", fields: [recorded_by], references: [id], map: "fk_dcc_recorded_by")
+  daily_cash_denominations                     daily_cash_denominations[]
+
+  @@unique([branch_id, closing_date], map: "uq_dcc_branch_date")
+  @@index([created_by], map: "fk_dcc_created_by")
+  @@index([holder_staff_id], map: "fk_dcc_holder")
+  @@index([recorded_by], map: "fk_dcc_recorded_by")
+  @@index([branch_id], map: "idx_dcc_branch")
+}
+
+/// This table contains check constraints and requires additional setup for migrations. Visit https://pris.ly/d/check-constraints for more info.
+model daily_cash_denominations {
+  id                  BigInt              @id @default(autoincrement()) @db.UnsignedBigInt
+  closing_id          BigInt              @db.UnsignedBigInt
+  denomination        Int                 @db.UnsignedSmallInt
+  unit_count          Int                 @default(0) @db.UnsignedInt
+  created_at          DateTime            @default(now()) @db.DateTime(0)
+  updated_at          DateTime            @default(now()) @db.DateTime(0)
+  daily_cash_closings daily_cash_closings @relation(fields: [closing_id], references: [id], map: "fk_dcd_closing")
+
+  @@unique([closing_id, denomination], map: "uq_dcd_closing_denom")
+}
+
+model departments {
+  id           BigInt         @id @default(autoincrement()) @db.UnsignedBigInt
+  code         String         @unique(map: "uq_departments_code") @db.VarChar(32)
+  name         String         @unique(map: "uq_departments_name") @db.VarChar(100)
+  is_active    Boolean        @default(true)
+  created_at   DateTime       @default(now()) @db.DateTime(0)
+  updated_at   DateTime       @default(now()) @db.DateTime(0)
+  courses      courses[]
+  designations designations[]
+  staff        staff[]
+}
+
+model designations {
+  id            BigInt       @id @default(autoincrement()) @db.UnsignedBigInt
+  department_id BigInt?      @db.UnsignedBigInt
+  code          String       @unique(map: "uq_designations_code") @db.VarChar(32)
+  name          String       @db.VarChar(120)
+  is_active     Boolean      @default(true)
+  created_at    DateTime     @default(now()) @db.DateTime(0)
+  updated_at    DateTime     @default(now()) @db.DateTime(0)
+  departments   departments? @relation(fields: [department_id], references: [id], onDelete: Restrict, map: "fk_designations_department")
+  staff         staff[]
+
+  @@unique([department_id, name], map: "uq_designations_dept_name")
+}
+
+model distribution_logs {
+  id             BigInt        @id @default(autoincrement()) @db.UnsignedBigInt
+  branch_id      BigInt        @db.UnsignedBigInt
+  dist_date      DateTime      @db.Date
+  item_id        BigInt        @db.UnsignedBigInt
+  quantity       Int           @default(0) @db.UnsignedInt
+  staff_id       BigInt        @db.UnsignedBigInt
+  area_or_school String        @db.VarChar(180)
+  forms_returned Int           @default(0) @db.UnsignedInt
+  notes          String?       @db.Text
+  created_by     BigInt?       @db.UnsignedBigInt
+  created_at     DateTime      @default(now()) @db.DateTime(0)
+  updated_at     DateTime      @default(now()) @db.DateTime(0)
+  deleted_at     DateTime?     @db.DateTime(0)
+  branches       branches      @relation(fields: [branch_id], references: [id], map: "fk_dl_branch")
+  users          users?        @relation(fields: [created_by], references: [id], onDelete: Restrict, map: "fk_dl_created_by")
+  lookup_values  lookup_values @relation(fields: [item_id], references: [id], map: "fk_dl_item")
+  staff          staff         @relation(fields: [staff_id], references: [id], map: "fk_dl_staff")
+
+  @@index([created_by], map: "fk_dl_created_by")
+  @@index([item_id], map: "fk_dl_item")
+  @@index([staff_id], map: "fk_dl_staff")
+  @@index([branch_id, dist_date], map: "idx_dl_branch_date")
+}
+
+model document_sequences {
+  id          BigInt                      @id @default(autoincrement()) @db.UnsignedBigInt
+  branch_id   BigInt                      @db.UnsignedBigInt
+  doc_type    document_sequences_doc_type
+  prefix      String                      @db.VarChar(24)
+  next_number Int                         @default(1) @db.UnsignedInt
+  created_at  DateTime                    @default(now()) @db.DateTime(0)
+  updated_at  DateTime                    @default(now()) @db.DateTime(0)
+  branches    branches                    @relation(fields: [branch_id], references: [id], map: "fk_document_sequences_branch")
+
+  @@unique([branch_id, doc_type], map: "uq_document_sequences_branch_type")
+  @@index([branch_id], map: "idx_document_sequences_branch")
+}
+
+model exam_checklist_items {
+  id            BigInt       @id @default(autoincrement()) @db.UnsignedBigInt
+  branch_id     BigInt       @db.UnsignedBigInt
+  exam_id       BigInt       @db.UnsignedBigInt
+  item_name     String       @db.VarChar(200)
+  is_done       Boolean      @default(false)
+  attachment_id BigInt?      @db.UnsignedBigInt
+  created_by    BigInt?      @db.UnsignedBigInt
+  created_at    DateTime     @default(now()) @db.DateTime(0)
+  updated_at    DateTime     @default(now()) @db.DateTime(0)
+  attachments   attachments? @relation(fields: [attachment_id], references: [id], onDelete: Restrict, map: "fk_eci_attach")
+  branches      branches     @relation(fields: [branch_id], references: [id], map: "fk_eci_branch")
+  users         users?       @relation(fields: [created_by], references: [id], onDelete: Restrict, map: "fk_eci_created_by")
+  exams         exams        @relation(fields: [exam_id], references: [id], map: "fk_eci_exam")
+
+  @@index([attachment_id], map: "fk_eci_attach")
+  @@index([created_by], map: "fk_eci_created_by")
+  @@index([branch_id], map: "idx_eci_branch")
+  @@index([exam_id], map: "idx_eci_exam")
+}
+
+model exam_hall_tickets {
+  id            BigInt                   @id @default(autoincrement()) @db.UnsignedBigInt
+  branch_id     BigInt                   @db.UnsignedBigInt
+  exam_id       BigInt                   @db.UnsignedBigInt
+  student_id    BigInt                   @db.UnsignedBigInt
+  ticket_no     String                   @unique(map: "uq_eht_ticket_no") @db.VarChar(40)
+  issued_on     DateTime?                @db.Date
+  status        exam_hall_tickets_status @default(Pending)
+  attachment_id BigInt?                  @db.UnsignedBigInt
+  created_by    BigInt?                  @db.UnsignedBigInt
+  created_at    DateTime                 @default(now()) @db.DateTime(0)
+  updated_at    DateTime                 @default(now()) @db.DateTime(0)
+  attachments   attachments?             @relation(fields: [attachment_id], references: [id], onDelete: Restrict, map: "fk_eht_attach")
+  branches      branches                 @relation(fields: [branch_id], references: [id], map: "fk_eht_branch")
+  users         users?                   @relation(fields: [created_by], references: [id], onDelete: Restrict, map: "fk_eht_created_by")
+  exams         exams                    @relation(fields: [exam_id], references: [id], map: "fk_eht_exam")
+  students      students                 @relation(fields: [student_id], references: [id], map: "fk_eht_student")
+
+  @@unique([exam_id, student_id], map: "uq_eht_exam_student")
+  @@index([attachment_id], map: "fk_eht_attach")
+  @@index([created_by], map: "fk_eht_created_by")
+  @@index([student_id], map: "fk_eht_student")
+  @@index([branch_id], map: "idx_eht_branch")
+}
+
+model exams {
+  id                   BigInt                 @id @default(autoincrement()) @db.UnsignedBigInt
+  branch_id            BigInt                 @db.UnsignedBigInt
+  title                String                 @db.VarChar(200)
+  kind                 exams_kind
+  exam_date            DateTime               @db.Date
+  status               exams_status           @default(Upcoming)
+  owner_staff_id       BigInt                 @db.UnsignedBigInt
+  created_by           BigInt?                @db.UnsignedBigInt
+  created_at           DateTime               @default(now()) @db.DateTime(0)
+  updated_at           DateTime               @default(now()) @db.DateTime(0)
+  deleted_at           DateTime?              @db.DateTime(0)
+  assessments          assessments[]
+  exam_checklist_items exam_checklist_items[]
+  exam_hall_tickets    exam_hall_tickets[]
+  branches             branches               @relation(fields: [branch_id], references: [id], map: "fk_exams_branch")
+  users                users?                 @relation(fields: [created_by], references: [id], onDelete: Restrict, map: "fk_exams_created_by")
+  staff                staff                  @relation(fields: [owner_staff_id], references: [id], map: "fk_exams_owner")
+
+  @@index([created_by], map: "fk_exams_created_by")
+  @@index([owner_staff_id], map: "fk_exams_owner")
+  @@index([branch_id, exam_date], map: "idx_exams_branch_date")
+}
+
+model expense_categories {
+  id               BigInt     @id @default(autoincrement()) @db.UnsignedBigInt
+  code             String     @unique(map: "uq_expense_categories_code") @db.VarChar(32)
+  name             String     @unique(map: "uq_expense_categories_name") @db.VarChar(80)
+  is_bank_transfer Boolean    @default(false)
+  is_budgetable    Boolean    @default(true)
+  is_active        Boolean    @default(true)
+  created_at       DateTime   @default(now()) @db.DateTime(0)
+  updated_at       DateTime   @default(now()) @db.DateTime(0)
+  budgets          budgets[]
+  expenses         expenses[]
+}
+
+/// This table contains check constraints and requires additional setup for migrations. Visit https://pris.ly/d/check-constraints for more info.
+model expenses {
+  id                                BigInt                  @id @default(autoincrement()) @db.UnsignedBigInt
+  branch_id                         BigInt                  @db.UnsignedBigInt
+  expense_date                      DateTime                @db.Date
+  category_id                       BigInt                  @db.UnsignedBigInt
+  description                       String?                 @db.VarChar(255)
+  amount                            Decimal                 @db.Decimal(12, 2)
+  raised_by                         BigInt                  @db.UnsignedBigInt
+  approval_level                    expenses_approval_level @default(head)
+  status                            expenses_status         @default(Draft)
+  submitted_on                      DateTime?               @db.Date
+  approved_by                       BigInt?                 @db.UnsignedBigInt
+  approved_at                       DateTime?               @db.DateTime(0)
+  rejection_note                    String?                 @db.VarChar(255)
+  bill_attachment_id                BigInt?                 @db.UnsignedBigInt
+  created_by                        BigInt?                 @db.UnsignedBigInt
+  created_at                        DateTime                @default(now()) @db.DateTime(0)
+  updated_at                        DateTime                @default(now()) @db.DateTime(0)
+  deleted_at                        DateTime?               @db.DateTime(0)
+  users_expenses_approved_byTousers users?                  @relation("expenses_approved_byTousers", fields: [approved_by], references: [id], onDelete: Restrict, map: "fk_exp_approved_by")
+  attachments                       attachments?            @relation(fields: [bill_attachment_id], references: [id], onDelete: Restrict, map: "fk_exp_bill")
+  branches                          branches                @relation(fields: [branch_id], references: [id], map: "fk_exp_branch")
+  expense_categories                expense_categories      @relation(fields: [category_id], references: [id], map: "fk_exp_cat")
+  users_expenses_created_byTousers  users?                  @relation("expenses_created_byTousers", fields: [created_by], references: [id], onDelete: Restrict, map: "fk_exp_created_by")
+  users_expenses_raised_byTousers   users                   @relation("expenses_raised_byTousers", fields: [raised_by], references: [id], map: "fk_exp_raised_by")
+
+  @@index([approved_by], map: "fk_exp_approved_by")
+  @@index([bill_attachment_id], map: "fk_exp_bill")
+  @@index([category_id], map: "fk_exp_cat")
+  @@index([created_by], map: "fk_exp_created_by")
+  @@index([raised_by], map: "fk_exp_raised_by")
+  @@index([branch_id, expense_date, status], map: "idx_exp_branch_date_status")
+  @@index([status, approval_level], map: "idx_exp_status_level")
+}
+
+/// This table contains check constraints and requires additional setup for migrations. Visit https://pris.ly/d/check-constraints for more info.
+model fee_payment_allocations {
+  id             BigInt       @id @default(autoincrement()) @db.UnsignedBigInt
+  branch_id      BigInt       @db.UnsignedBigInt
+  fee_payment_id BigInt       @db.UnsignedBigInt
+  semester_no    Int?         @db.UnsignedTinyInt
+  slot_no        Int?         @db.UnsignedTinyInt
+  amount         Decimal      @db.Decimal(12, 2)
+  created_at     DateTime     @default(now()) @db.DateTime(0)
+  updated_at     DateTime     @default(now()) @db.DateTime(0)
+  branches       branches     @relation(fields: [branch_id], references: [id], map: "fk_fpa_branch")
+  fee_payments   fee_payments @relation(fields: [fee_payment_id], references: [id], map: "fk_fpa_payment")
+
+  @@index([branch_id], map: "idx_fpa_branch")
+  @@index([fee_payment_id], map: "idx_fpa_payment")
+}
+
+/// This table contains check constraints and requires additional setup for migrations. Visit https://pris.ly/d/check-constraints for more info.
+model fee_payments {
+  id                                    BigInt                    @id @default(autoincrement()) @db.UnsignedBigInt
+  branch_id                             BigInt                    @db.UnsignedBigInt
+  receipt_no                            String                    @db.VarChar(40)
+  payment_group_uid                     String?                   @db.VarChar(40)
+  student_id                            BigInt                    @db.UnsignedBigInt
+  fee_type_id                           BigInt                    @db.UnsignedBigInt
+  semester_no                           Int?                      @db.UnsignedTinyInt
+  slot_no                               Int?                      @db.UnsignedTinyInt
+  amount                                Decimal                   @db.Decimal(12, 2)
+  payment_mode_id                       BigInt                    @db.UnsignedBigInt
+  paid_on                               DateTime                  @db.Date
+  reference_no                          String?                   @db.VarChar(80)
+  proof_attachment_id                   BigInt?                   @db.UnsignedBigInt
+  entered_by                            BigInt                    @db.UnsignedBigInt
+  status                                fee_payments_status       @default(Draft)
+  submitted_on                          DateTime?                 @db.Date
+  verified_by                           BigInt?                   @db.UnsignedBigInt
+  verified_at                           DateTime?                 @db.DateTime(0)
+  rejection_note                        String?                   @db.VarChar(255)
+  created_by                            BigInt?                   @db.UnsignedBigInt
+  created_at                            DateTime                  @default(now()) @db.DateTime(0)
+  updated_at                            DateTime                  @default(now()) @db.DateTime(0)
+  deleted_at                            DateTime?                 @db.DateTime(0)
+  fee_payment_allocations               fee_payment_allocations[]
+  branches                              branches                  @relation(fields: [branch_id], references: [id], map: "fk_fp_branch")
+  users_fee_payments_created_byTousers  users?                    @relation("fee_payments_created_byTousers", fields: [created_by], references: [id], onDelete: Restrict, map: "fk_fp_created_by")
+  users_fee_payments_entered_byTousers  users                     @relation("fee_payments_entered_byTousers", fields: [entered_by], references: [id], map: "fk_fp_entered_by")
+  fee_types                             fee_types                 @relation(fields: [fee_type_id], references: [id], map: "fk_fp_fee_type")
+  payment_modes                         payment_modes             @relation(fields: [payment_mode_id], references: [id], map: "fk_fp_mode")
+  attachments                           attachments?              @relation(fields: [proof_attachment_id], references: [id], onDelete: Restrict, map: "fk_fp_proof")
+  students                              students                  @relation(fields: [student_id], references: [id], map: "fk_fp_student")
+  users_fee_payments_verified_byTousers users?                    @relation("fee_payments_verified_byTousers", fields: [verified_by], references: [id], onDelete: Restrict, map: "fk_fp_verified_by")
+
+  @@unique([branch_id, receipt_no], map: "uq_fee_payments_branch_rcpt")
+  @@index([created_by], map: "fk_fp_created_by")
+  @@index([entered_by], map: "fk_fp_entered_by")
+  @@index([fee_type_id], map: "fk_fp_fee_type")
+  @@index([payment_mode_id], map: "fk_fp_mode")
+  @@index([proof_attachment_id], map: "fk_fp_proof")
+  @@index([verified_by], map: "fk_fp_verified_by")
+  @@index([branch_id, paid_on, status], map: "idx_fp_branch_date_status")
+  @@index([student_id, fee_type_id], map: "idx_fp_student_cat")
+}
+
+model fee_types {
+  id                    BigInt                  @id @default(autoincrement()) @db.UnsignedBigInt
+  code                  String                  @unique(map: "uq_fee_types_code") @db.VarChar(32)
+  name                  String                  @unique(map: "uq_fee_types_name") @db.VarChar(80)
+  applies_to            fee_types_applies_to    @default(all)
+  is_active             Boolean                 @default(true)
+  created_at            DateTime                @default(now()) @db.DateTime(0)
+  updated_at            DateTime                @default(now()) @db.DateTime(0)
+  course_fee_structures course_fee_structures[]
+  fee_payments          fee_payments[]
+  student_fee_plans     student_fee_plans[]
+}
+
+model field_gps_points {
+  id          BigInt   @id @default(autoincrement()) @db.UnsignedBigInt
+  branch_id   BigInt   @db.UnsignedBigInt
+  staff_id    BigInt   @db.UnsignedBigInt
+  recorded_at DateTime @db.DateTime(0)
+  latitude    Decimal  @db.Decimal(10, 7)
+  longitude   Decimal  @db.Decimal(10, 7)
+  accuracy_m  Decimal? @db.Decimal(7, 2)
+  place       String?  @db.VarChar(200)
+  purpose     String?  @db.VarChar(200)
+  is_live     Boolean  @default(false)
+  created_at  DateTime @default(now()) @db.DateTime(0)
+  updated_at  DateTime @default(now()) @db.DateTime(0)
+  branches    branches @relation(fields: [branch_id], references: [id], map: "fk_fgp_branch")
+  staff       staff    @relation(fields: [staff_id], references: [id], map: "fk_fgp_staff")
+
+  @@index([staff_id], map: "fk_fgp_staff")
+  @@index([branch_id, staff_id, recorded_at], map: "idx_fgp_branch_staff_ts")
+}
+
+/// This table contains check constraints and requires additional setup for migrations. Visit https://pris.ly/d/check-constraints for more info.
+model field_visit_logs {
+  id                   BigInt                 @id @default(autoincrement()) @db.UnsignedBigInt
+  branch_id            BigInt                 @db.UnsignedBigInt
+  staff_id             BigInt                 @db.UnsignedBigInt
+  visit_date           DateTime               @db.Date
+  area_visited         String                 @db.VarChar(150)
+  students_met         Int                    @default(0) @db.UnsignedInt
+  details_count        Int                    @default(0) @db.UnsignedInt
+  km_covered           Decimal                @default(0.00) @db.Decimal(7, 2)
+  created_by           BigInt?                @db.UnsignedBigInt
+  created_at           DateTime               @default(now()) @db.DateTime(0)
+  updated_at           DateTime               @default(now()) @db.DateTime(0)
+  deleted_at           DateTime?              @db.DateTime(0)
+  branches             branches               @relation(fields: [branch_id], references: [id], map: "fk_fvl_branch")
+  users                users?                 @relation(fields: [created_by], references: [id], onDelete: Restrict, map: "fk_fvl_created_by")
+  staff                staff                  @relation(fields: [staff_id], references: [id], map: "fk_fvl_staff")
+  field_visit_students field_visit_students[]
+
+  @@index([created_by], map: "fk_fvl_created_by")
+  @@index([branch_id, visit_date], map: "idx_fvl_branch_date")
+  @@index([staff_id], map: "idx_fvl_staff")
+}
+
+model field_visit_students {
+  id               BigInt           @id @default(autoincrement()) @db.UnsignedBigInt
+  branch_id        BigInt           @db.UnsignedBigInt
+  visit_log_id     BigInt           @db.UnsignedBigInt
+  student_name     String           @db.VarChar(120)
+  phone            String           @db.VarChar(20)
+  status_id        BigInt?          @db.UnsignedBigInt
+  lead_id          BigInt?          @db.UnsignedBigInt
+  created_at       DateTime         @default(now()) @db.DateTime(0)
+  updated_at       DateTime         @default(now()) @db.DateTime(0)
+  branches         branches         @relation(fields: [branch_id], references: [id], map: "fk_fvs_branch")
+  leads            leads?           @relation(fields: [lead_id], references: [id], onDelete: Restrict, map: "fk_fvs_lead")
+  lookup_values    lookup_values?   @relation(fields: [status_id], references: [id], onDelete: Restrict, map: "fk_fvs_status")
+  field_visit_logs field_visit_logs @relation(fields: [visit_log_id], references: [id], map: "fk_fvs_visit")
+
+  @@index([lead_id], map: "fk_fvs_lead")
+  @@index([status_id], map: "fk_fvs_status")
+  @@index([branch_id], map: "idx_fvs_branch")
+  @@index([visit_log_id], map: "idx_fvs_visit")
+}
+
+/// This table contains check constraints and requires additional setup for migrations. Visit https://pris.ly/d/check-constraints for more info.
+model fines {
+  id                             BigInt                @id @default(autoincrement()) @db.UnsignedBigInt
+  branch_id                      BigInt                @db.UnsignedBigInt
+  staff_id                       BigInt                @db.UnsignedBigInt
+  sop_rule_id                    BigInt                @db.UnsignedBigInt
+  sop_key                        String?               @unique(map: "uq_fines_sop_key") @db.VarChar(120)
+  reason                         String                @db.VarChar(255)
+  amount                         Decimal               @db.Decimal(12, 2)
+  fine_date                      DateTime              @db.Date
+  status                         fines_status          @default(Proposed)
+  auto_generated                 Boolean               @default(true)
+  approved_by                    BigInt?               @db.UnsignedBigInt
+  dispute_reason                 String?               @db.Text
+  dispute_proof_id               BigInt?               @db.UnsignedBigInt
+  disputed_at                    DateTime?             @db.DateTime(0)
+  dispute_status                 fines_dispute_status?
+  resolved_by                    BigInt?               @db.UnsignedBigInt
+  resolved_at                    DateTime?             @db.DateTime(0)
+  created_by                     BigInt?               @db.UnsignedBigInt
+  created_at                     DateTime              @default(now()) @db.DateTime(0)
+  updated_at                     DateTime              @default(now()) @db.DateTime(0)
+  users_fines_approved_byTousers users?                @relation("fines_approved_byTousers", fields: [approved_by], references: [id], onDelete: Restrict, map: "fk_fines_approved_by")
+  branches                       branches              @relation(fields: [branch_id], references: [id], map: "fk_fines_branch")
+  users_fines_created_byTousers  users?                @relation("fines_created_byTousers", fields: [created_by], references: [id], onDelete: Restrict, map: "fk_fines_created_by")
+  attachments                    attachments?          @relation(fields: [dispute_proof_id], references: [id], onDelete: Restrict, map: "fk_fines_dispute_proof")
+  users_fines_resolved_byTousers users?                @relation("fines_resolved_byTousers", fields: [resolved_by], references: [id], onDelete: Restrict, map: "fk_fines_resolved_by")
+  sop_rules                      sop_rules             @relation(fields: [sop_rule_id], references: [id], map: "fk_fines_rule")
+  staff                          staff                 @relation(fields: [staff_id], references: [id], map: "fk_fines_staff")
+
+  @@index([approved_by], map: "fk_fines_approved_by")
+  @@index([created_by], map: "fk_fines_created_by")
+  @@index([dispute_proof_id], map: "fk_fines_dispute_proof")
+  @@index([resolved_by], map: "fk_fines_resolved_by")
+  @@index([sop_rule_id], map: "fk_fines_rule")
+  @@index([branch_id, status, fine_date], map: "idx_fines_branch_status")
+  @@index([staff_id, fine_date], map: "idx_fines_staff_date")
+}
+
+model holidays {
+  id           BigInt    @id @default(autoincrement()) @db.UnsignedBigInt
+  branch_id    BigInt?   @db.UnsignedBigInt
+  branch_key   BigInt    @default(0) @db.UnsignedBigInt
+  holiday_date DateTime  @db.Date
+  name         String    @db.VarChar(120)
+  created_by   BigInt?   @db.UnsignedBigInt
+  created_at   DateTime  @default(now()) @db.DateTime(0)
+  updated_at   DateTime  @default(now()) @db.DateTime(0)
+  branches     branches? @relation(fields: [branch_id], references: [id], onDelete: Restrict, map: "fk_holidays_branch")
+  users        users?    @relation(fields: [created_by], references: [id], onDelete: Restrict, map: "fk_holidays_created_by")
+
+  @@unique([branch_key, holiday_date], map: "uq_holidays_branch_date")
+  @@index([created_by], map: "fk_holidays_created_by")
+  @@index([branch_id], map: "idx_holidays_branch")
+}
+
+model id_card_settings {
+  id         BigInt   @id @default(autoincrement()) @db.UnsignedBigInt
+  branch_id  BigInt   @unique(map: "uq_id_card_settings_branch") @db.UnsignedBigInt
+  subtitle   String   @default("Hotel Management & Paramedical") @db.VarChar(160)
+  address    String?  @db.VarChar(255)
+  updated_by BigInt?  @db.UnsignedBigInt
+  created_at DateTime @default(now()) @db.DateTime(0)
+  updated_at DateTime @default(now()) @db.DateTime(0)
+  branches   branches @relation(fields: [branch_id], references: [id], map: "fk_id_card_settings_branch")
+  users      users?   @relation(fields: [updated_by], references: [id], onDelete: Restrict, map: "fk_id_card_settings_updated_by")
+
+  @@index([updated_by], map: "fk_id_card_settings_updated_by")
+  @@index([branch_id], map: "idx_id_card_settings_branch")
+}
+
+/// This table contains check constraints and requires additional setup for migrations. Visit https://pris.ly/d/check-constraints for more info.
+model incentive_rules {
+  id                   BigInt   @id @default(autoincrement()) @db.UnsignedBigInt
+  code                 String   @unique(map: "uq_incentive_rules_code") @db.VarChar(32)
+  top_kpi_threshold    Decimal  @default(90.00) @db.Decimal(5, 2)
+  top_salary_pct       Decimal  @default(10.00) @db.Decimal(5, 2)
+  mid_kpi_threshold    Decimal  @default(80.00) @db.Decimal(5, 2)
+  mid_salary_pct       Decimal  @default(5.00) @db.Decimal(5, 2)
+  per_admission_amount Decimal  @default(1000.00) @db.Decimal(12, 2)
+  target_beat_bonus    Decimal  @default(2000.00) @db.Decimal(12, 2)
+  is_active            Boolean  @default(true)
+  created_at           DateTime @default(now()) @db.DateTime(0)
+  updated_at           DateTime @default(now()) @db.DateTime(0)
+}
+
+/// This table contains check constraints and requires additional setup for migrations. Visit https://pris.ly/d/check-constraints for more info.
+model increment_tiers {
+  id                 BigInt   @id @default(autoincrement()) @db.UnsignedBigInt
+  min_score          Decimal  @unique(map: "uq_increment_tiers_min") @db.Decimal(5, 2)
+  pct                Decimal  @db.Decimal(5, 2)
+  min_service_months Int      @default(6) @db.UnsignedTinyInt
+  is_active          Boolean  @default(true)
+  created_at         DateTime @default(now()) @db.DateTime(0)
+  updated_at         DateTime @default(now()) @db.DateTime(0)
+}
+
+model inventory_items {
+  id                                                        BigInt        @id @default(autoincrement()) @db.UnsignedBigInt
+  branch_id                                                 BigInt        @db.UnsignedBigInt
+  item_name                                                 String        @db.VarChar(150)
+  category_id                                               BigInt        @db.UnsignedBigInt
+  quantity                                                  Int           @default(0) @db.UnsignedInt
+  location                                                  String?       @db.VarChar(150)
+  condition_id                                              BigInt        @db.UnsignedBigInt
+  added_date                                                DateTime      @db.Date
+  created_by                                                BigInt?       @db.UnsignedBigInt
+  created_at                                                DateTime      @default(now()) @db.DateTime(0)
+  updated_at                                                DateTime      @default(now()) @db.DateTime(0)
+  deleted_at                                                DateTime?     @db.DateTime(0)
+  branches                                                  branches      @relation(fields: [branch_id], references: [id], map: "fk_inv_branch")
+  lookup_values_inventory_items_category_idTolookup_values  lookup_values @relation("inventory_items_category_idTolookup_values", fields: [category_id], references: [id], map: "fk_inv_cat")
+  lookup_values_inventory_items_condition_idTolookup_values lookup_values @relation("inventory_items_condition_idTolookup_values", fields: [condition_id], references: [id], map: "fk_inv_cond")
+  users                                                     users?        @relation(fields: [created_by], references: [id], onDelete: Restrict, map: "fk_inv_created_by")
+
+  @@index([category_id], map: "fk_inv_cat")
+  @@index([condition_id], map: "fk_inv_cond")
+  @@index([created_by], map: "fk_inv_created_by")
+  @@index([branch_id, condition_id], map: "idx_inv_branch_cond")
+}
+
+model issues {
+  id                                              BigInt        @id @default(autoincrement()) @db.UnsignedBigInt
+  branch_id                                       BigInt        @db.UnsignedBigInt
+  title                                           String        @db.VarChar(200)
+  category_id                                     BigInt        @db.UnsignedBigInt
+  priority_id                                     BigInt        @db.UnsignedBigInt
+  status                                          issues_status @default(Open)
+  raised_by                                       BigInt        @db.UnsignedBigInt
+  issue_date                                      DateTime      @db.Date
+  resolved_at                                     DateTime?     @db.DateTime(0)
+  created_by                                      BigInt?       @db.UnsignedBigInt
+  created_at                                      DateTime      @default(now()) @db.DateTime(0)
+  updated_at                                      DateTime      @default(now()) @db.DateTime(0)
+  deleted_at                                      DateTime?     @db.DateTime(0)
+  branches                                        branches      @relation(fields: [branch_id], references: [id], map: "fk_issues_branch")
+  lookup_values_issues_category_idTolookup_values lookup_values @relation("issues_category_idTolookup_values", fields: [category_id], references: [id], map: "fk_issues_cat")
+  users                                           users?        @relation(fields: [created_by], references: [id], onDelete: Restrict, map: "fk_issues_created_by")
+  lookup_values_issues_priority_idTolookup_values lookup_values @relation("issues_priority_idTolookup_values", fields: [priority_id], references: [id], map: "fk_issues_prio")
+  staff                                           staff         @relation(fields: [raised_by], references: [id], map: "fk_issues_raised_by")
+
+  @@index([category_id], map: "fk_issues_cat")
+  @@index([created_by], map: "fk_issues_created_by")
+  @@index([priority_id], map: "fk_issues_prio")
+  @@index([raised_by], map: "fk_issues_raised_by")
+  @@index([branch_id, status], map: "idx_issues_branch_status")
+}
+
+/// This table contains check constraints and requires additional setup for migrations. Visit https://pris.ly/d/check-constraints for more info.
+model kpi_components {
+  id                BigInt                    @id @default(autoincrement()) @db.UnsignedBigInt
+  role_group        kpi_components_role_group
+  code              String                    @db.VarChar(48)
+  name              String                    @db.VarChar(120)
+  weight            Decimal                   @db.Decimal(5, 2)
+  is_active         Boolean                   @default(true)
+  created_at        DateTime                  @default(now()) @db.DateTime(0)
+  updated_at        DateTime                  @default(now()) @db.DateTime(0)
+  kpi_score_details kpi_score_details[]
+
+  @@unique([role_group, code], map: "uq_kpi_comp")
+}
+
+/// This table contains check constraints and requires additional setup for migrations. Visit https://pris.ly/d/check-constraints for more info.
+model kpi_score_details {
+  id               BigInt         @id @default(autoincrement()) @db.UnsignedBigInt
+  kpi_score_id     BigInt         @db.UnsignedBigInt
+  kpi_component_id BigInt         @db.UnsignedBigInt
+  raw_percent      Decimal        @db.Decimal(5, 2)
+  weighted_score   Decimal        @db.Decimal(5, 2)
+  created_at       DateTime       @default(now()) @db.DateTime(0)
+  updated_at       DateTime       @default(now()) @db.DateTime(0)
+  kpi_components   kpi_components @relation(fields: [kpi_component_id], references: [id], map: "fk_ksd_comp")
+  kpi_scores       kpi_scores     @relation(fields: [kpi_score_id], references: [id], map: "fk_ksd_score")
+
+  @@unique([kpi_score_id, kpi_component_id], map: "uq_ksd")
+  @@index([kpi_component_id], map: "fk_ksd_comp")
+}
+
+/// This table contains check constraints and requires additional setup for migrations. Visit https://pris.ly/d/check-constraints for more info.
+model kpi_scores {
+  id                BigInt              @id @default(autoincrement()) @db.UnsignedBigInt
+  branch_id         BigInt              @db.UnsignedBigInt
+  staff_id          BigInt              @db.UnsignedBigInt
+  period_ym         String              @db.Char(7)
+  raw_score         Decimal             @db.Decimal(5, 2)
+  fine_penalty      Decimal             @default(0.00) @db.Decimal(5, 2)
+  total_score       Decimal             @db.Decimal(5, 2)
+  created_by        BigInt?             @db.UnsignedBigInt
+  created_at        DateTime            @default(now()) @db.DateTime(0)
+  updated_at        DateTime            @default(now()) @db.DateTime(0)
+  kpi_score_details kpi_score_details[]
+  branches          branches            @relation(fields: [branch_id], references: [id], map: "fk_ks_branch")
+  users             users?              @relation(fields: [created_by], references: [id], onDelete: Restrict, map: "fk_ks_created_by")
+  staff             staff               @relation(fields: [staff_id], references: [id], map: "fk_ks_staff")
+
+  @@unique([staff_id, period_ym], map: "uq_kpi_scores_staff_period")
+  @@index([created_by], map: "fk_ks_created_by")
+  @@index([branch_id, period_ym], map: "idx_kpi_scores_branch_period")
+}
+
+model lead_followups {
+  id             BigInt        @id @default(autoincrement()) @db.UnsignedBigInt
+  branch_id      BigInt        @db.UnsignedBigInt
+  lead_id        BigInt        @db.UnsignedBigInt
+  staff_id       BigInt        @db.UnsignedBigInt
+  followup_date  DateTime      @db.Date
+  outcome_id     BigInt        @db.UnsignedBigInt
+  note           String?       @db.Text
+  next_follow_up DateTime?     @db.Date
+  created_by     BigInt?       @db.UnsignedBigInt
+  created_at     DateTime      @default(now()) @db.DateTime(0)
+  updated_at     DateTime      @default(now()) @db.DateTime(0)
+  branches       branches      @relation(fields: [branch_id], references: [id], map: "fk_lf_branch")
+  users          users?        @relation(fields: [created_by], references: [id], onDelete: Restrict, map: "fk_lf_created_by")
+  leads          leads         @relation(fields: [lead_id], references: [id], map: "fk_lf_lead")
+  lookup_values  lookup_values @relation(fields: [outcome_id], references: [id], map: "fk_lf_outcome")
+  staff          staff         @relation(fields: [staff_id], references: [id], map: "fk_lf_staff")
+
+  @@index([created_by], map: "fk_lf_created_by")
+  @@index([outcome_id], map: "fk_lf_outcome")
+  @@index([staff_id], map: "fk_lf_staff")
+  @@index([branch_id, followup_date], map: "idx_lf_branch_date")
+  @@index([lead_id], map: "idx_lf_lead")
+}
+
+model lead_sources {
+  id         BigInt   @id @default(autoincrement()) @db.UnsignedBigInt
+  code       String   @unique(map: "uq_lead_sources_code") @db.VarChar(32)
+  name       String   @unique(map: "uq_lead_sources_name") @db.VarChar(64)
+  is_active  Boolean  @default(true)
+  created_at DateTime @default(now()) @db.DateTime(0)
+  updated_at DateTime @default(now()) @db.DateTime(0)
+  leads      leads[]
+}
+
+model lead_statuses {
+  id          BigInt   @id @default(autoincrement()) @db.UnsignedBigInt
+  code        String   @unique(map: "uq_lead_statuses_code") @db.VarChar(32)
+  name        String   @unique(map: "uq_lead_statuses_name") @db.VarChar(64)
+  sort_order  Int      @default(0) @db.UnsignedInt
+  is_terminal Boolean  @default(false)
+  is_active   Boolean  @default(true)
+  created_at  DateTime @default(now()) @db.DateTime(0)
+  updated_at  DateTime @default(now()) @db.DateTime(0)
+  leads       leads[]
+}
+
+model leads {
+  id                                            BigInt                   @id @default(autoincrement()) @db.UnsignedBigInt
+  branch_id                                     BigInt                   @db.UnsignedBigInt
+  name                                          String                   @db.VarChar(120)
+  phone                                         String                   @db.VarChar(20)
+  course_id                                     BigInt                   @db.UnsignedBigInt
+  source_id                                     BigInt                   @db.UnsignedBigInt
+  status_id                                     BigInt                   @db.UnsignedBigInt
+  assigned_staff_id                             BigInt                   @db.UnsignedBigInt
+  created_on                                    DateTime                 @db.Date
+  next_follow_up                                DateTime?                @db.Date
+  admitted_on                                   DateTime?                @db.Date
+  lost_reason                                   String?                  @db.VarChar(255)
+  converted_student_id                          BigInt?                  @db.UnsignedBigInt
+  created_by                                    BigInt?                  @db.UnsignedBigInt
+  created_at                                    DateTime                 @default(now()) @db.DateTime(0)
+  updated_at                                    DateTime                 @default(now()) @db.DateTime(0)
+  deleted_at                                    DateTime?                @db.DateTime(0)
+  field_visit_students                          field_visit_students[]
+  lead_followups                                lead_followups[]
+  branches                                      branches                 @relation(fields: [branch_id], references: [id], map: "fk_leads_branch")
+  courses                                       courses                  @relation(fields: [course_id], references: [id], map: "fk_leads_course")
+  users                                         users?                   @relation(fields: [created_by], references: [id], onDelete: Restrict, map: "fk_leads_created_by")
+  lead_sources                                  lead_sources             @relation(fields: [source_id], references: [id], map: "fk_leads_source")
+  staff                                         staff                    @relation(fields: [assigned_staff_id], references: [id], map: "fk_leads_staff")
+  lead_statuses                                 lead_statuses            @relation(fields: [status_id], references: [id], map: "fk_leads_status")
+  students_leads_converted_student_idTostudents students?                @relation("leads_converted_student_idTostudents", fields: [converted_student_id], references: [id], onDelete: Restrict, map: "fk_leads_student")
+  students_students_lead_idToleads              students[]               @relation("students_lead_idToleads")
+  tele_calling_prospects                        tele_calling_prospects[]
+
+  @@index([course_id], map: "fk_leads_course")
+  @@index([created_by], map: "fk_leads_created_by")
+  @@index([source_id], map: "fk_leads_source")
+  @@index([status_id], map: "fk_leads_status")
+  @@index([converted_student_id], map: "fk_leads_student")
+  @@index([branch_id, status_id, next_follow_up], map: "idx_leads_branch_status")
+  @@index([assigned_staff_id], map: "idx_leads_staff")
+}
+
+/// This table contains check constraints and requires additional setup for migrations. Visit https://pris.ly/d/check-constraints for more info.
+model leave_balances {
+  id            BigInt      @id @default(autoincrement()) @db.UnsignedBigInt
+  branch_id     BigInt      @db.UnsignedBigInt
+  staff_id      BigInt      @db.UnsignedBigInt
+  leave_type_id BigInt      @db.UnsignedBigInt
+  year_no       Int         @db.UnsignedSmallInt
+  entitled_days Decimal     @default(0.0) @db.Decimal(4, 1)
+  used_days     Decimal     @default(0.0) @db.Decimal(4, 1)
+  created_at    DateTime    @default(now()) @db.DateTime(0)
+  updated_at    DateTime    @default(now()) @db.DateTime(0)
+  branches      branches    @relation(fields: [branch_id], references: [id], map: "fk_lb_branch")
+  staff         staff       @relation(fields: [staff_id], references: [id], map: "fk_lb_staff")
+  leave_types   leave_types @relation(fields: [leave_type_id], references: [id], map: "fk_lb_type")
+
+  @@unique([staff_id, leave_type_id, year_no], map: "uq_leave_balances")
+  @@index([leave_type_id], map: "fk_lb_type")
+  @@index([branch_id], map: "idx_leave_balances_branch")
+}
+
+/// This table contains check constraints and requires additional setup for migrations. Visit https://pris.ly/d/check-constraints for more info.
+model leave_requests {
+  id                                     BigInt                @id @default(autoincrement()) @db.UnsignedBigInt
+  branch_id                              BigInt                @db.UnsignedBigInt
+  staff_id                               BigInt                @db.UnsignedBigInt
+  leave_type_id                          BigInt                @db.UnsignedBigInt
+  from_date                              DateTime              @db.Date
+  to_date                                DateTime              @db.Date
+  days_count                             Decimal               @db.Decimal(4, 1)
+  reason                                 String                @db.Text
+  status                                 leave_requests_status @default(Pending)
+  decision_note                          String?               @db.VarChar(255)
+  decided_by                             BigInt?               @db.UnsignedBigInt
+  decided_at                             DateTime?             @db.DateTime(0)
+  created_by                             BigInt?               @db.UnsignedBigInt
+  created_at                             DateTime              @default(now()) @db.DateTime(0)
+  updated_at                             DateTime              @default(now()) @db.DateTime(0)
+  deleted_at                             DateTime?             @db.DateTime(0)
+  branches                               branches              @relation(fields: [branch_id], references: [id], map: "fk_leave_branch")
+  users_leave_requests_created_byTousers users?                @relation("leave_requests_created_byTousers", fields: [created_by], references: [id], onDelete: Restrict, map: "fk_leave_created_by")
+  users_leave_requests_decided_byTousers users?                @relation("leave_requests_decided_byTousers", fields: [decided_by], references: [id], onDelete: Restrict, map: "fk_leave_decided_by")
+  staff                                  staff                 @relation(fields: [staff_id], references: [id], map: "fk_leave_staff")
+  leave_types                            leave_types           @relation(fields: [leave_type_id], references: [id], map: "fk_leave_type")
+
+  @@index([created_by], map: "fk_leave_created_by")
+  @@index([decided_by], map: "fk_leave_decided_by")
+  @@index([leave_type_id], map: "fk_leave_type")
+  @@index([branch_id, status], map: "idx_leave_requests_branch_status")
+  @@index([staff_id, from_date, to_date], map: "idx_leave_requests_staff_dates")
+}
+
+model leave_types {
+  id             BigInt           @id @default(autoincrement()) @db.UnsignedBigInt
+  code           String           @unique(map: "uq_leave_types_code") @db.VarChar(32)
+  name           String           @unique(map: "uq_leave_types_name") @db.VarChar(64)
+  is_paid        Boolean          @default(true)
+  is_active      Boolean          @default(true)
+  created_at     DateTime         @default(now()) @db.DateTime(0)
+  updated_at     DateTime         @default(now()) @db.DateTime(0)
+  leave_balances leave_balances[]
+  leave_requests leave_requests[]
+}
+
+model lookup_types {
+  id            BigInt          @id @default(autoincrement()) @db.UnsignedBigInt
+  code          String          @unique(map: "uq_lookup_types_code") @db.VarChar(48)
+  name          String          @db.VarChar(100)
+  description   String?         @db.VarChar(255)
+  created_at    DateTime        @default(now()) @db.DateTime(0)
+  updated_at    DateTime        @default(now()) @db.DateTime(0)
+  lookup_values lookup_values[]
+}
+
+model lookup_values {
+  id                                                                          BigInt                   @id @default(autoincrement()) @db.UnsignedBigInt
+  lookup_type_id                                                              BigInt                   @db.UnsignedBigInt
+  code                                                                        String                   @db.VarChar(48)
+  label                                                                       String                   @db.VarChar(120)
+  sort_order                                                                  Int                      @default(0) @db.UnsignedInt
+  is_active                                                                   Boolean                  @default(true)
+  created_at                                                                  DateTime                 @default(now()) @db.DateTime(0)
+  updated_at                                                                  DateTime                 @default(now()) @db.DateTime(0)
+  admission_applications_admission_applications_blood_group_idTolookup_values admission_applications[] @relation("admission_applications_blood_group_idTolookup_values")
+  admission_applications_admission_applications_religion_idTolookup_values    admission_applications[] @relation("admission_applications_religion_idTolookup_values")
+  building_approvals                                                          building_approvals[]
+  distribution_logs                                                           distribution_logs[]
+  field_visit_students                                                        field_visit_students[]
+  inventory_items_inventory_items_category_idTolookup_values                  inventory_items[]        @relation("inventory_items_category_idTolookup_values")
+  inventory_items_inventory_items_condition_idTolookup_values                 inventory_items[]        @relation("inventory_items_condition_idTolookup_values")
+  issues_issues_category_idTolookup_values                                    issues[]                 @relation("issues_category_idTolookup_values")
+  issues_issues_priority_idTolookup_values                                    issues[]                 @relation("issues_priority_idTolookup_values")
+  lead_followups                                                              lead_followups[]
+  lookup_types                                                                lookup_types             @relation(fields: [lookup_type_id], references: [id], map: "fk_lookup_values_type")
+  purchase_requirements                                                       purchase_requirements[]
+  referrals                                                                   referrals[]
+  school_visits                                                               school_visits[]
+  student_documents                                                           student_documents[]
+  student_queries                                                             student_queries[]
+  students_students_blood_group_idTolookup_values                             students[]               @relation("students_blood_group_idTolookup_values")
+  students_students_religion_idTolookup_values                                students[]               @relation("students_religion_idTolookup_values")
+  tasks_tasks_category_idTolookup_values                                      tasks[]                  @relation("tasks_category_idTolookup_values")
+  tasks_tasks_priority_idTolookup_values                                      tasks[]                  @relation("tasks_priority_idTolookup_values")
+  tele_calling_prospects_tele_calling_prospects_education_idTolookup_values   tele_calling_prospects[] @relation("tele_calling_prospects_education_idTolookup_values")
+  tele_calling_prospects_tele_calling_prospects_remark_idTolookup_values      tele_calling_prospects[] @relation("tele_calling_prospects_remark_idTolookup_values")
+
+  @@unique([lookup_type_id, code], map: "uq_lookup_values_type_code")
+}
+
+/// This table contains check constraints and requires additional setup for migrations. Visit https://pris.ly/d/check-constraints for more info.
+model maintenance_requests {
+  id             BigInt                      @id @default(autoincrement()) @db.UnsignedBigInt
+  branch_id      BigInt                      @db.UnsignedBigInt
+  area           String                      @db.VarChar(150)
+  issue_details  String                      @db.Text
+  reported_on    DateTime                    @db.Date
+  assigned_to    String?                     @db.VarChar(150)
+  estimated_cost Decimal                     @default(0.00) @db.Decimal(12, 2)
+  status         maintenance_requests_status @default(Open)
+  created_by     BigInt?                     @db.UnsignedBigInt
+  created_at     DateTime                    @default(now()) @db.DateTime(0)
+  updated_at     DateTime                    @default(now()) @db.DateTime(0)
+  deleted_at     DateTime?                   @db.DateTime(0)
+  branches       branches                    @relation(fields: [branch_id], references: [id], map: "fk_mr_branch")
+  users          users?                      @relation(fields: [created_by], references: [id], onDelete: Restrict, map: "fk_mr_created_by")
+
+  @@index([created_by], map: "fk_mr_created_by")
+  @@index([branch_id, status], map: "idx_mr_branch_status")
+}
+
+model marketing_targets {
+  id                BigInt   @id @default(autoincrement()) @db.UnsignedBigInt
+  branch_id         BigInt   @db.UnsignedBigInt
+  staff_id          BigInt   @db.UnsignedBigInt
+  target_month      String   @db.Char(7)
+  target_admissions Int      @default(0) @db.UnsignedInt
+  created_by        BigInt?  @db.UnsignedBigInt
+  created_at        DateTime @default(now()) @db.DateTime(0)
+  updated_at        DateTime @default(now()) @db.DateTime(0)
+  branches          branches @relation(fields: [branch_id], references: [id], map: "fk_mt_branch")
+  users             users?   @relation(fields: [created_by], references: [id], onDelete: Restrict, map: "fk_mt_created_by")
+  staff             staff    @relation(fields: [staff_id], references: [id], map: "fk_mt_staff")
+
+  @@unique([staff_id, target_month], map: "uq_mt_staff_month")
+  @@index([created_by], map: "fk_mt_created_by")
+  @@index([branch_id, target_month], map: "idx_mt_branch_month")
+}
+
+model message_outbox {
+  id                BigInt                 @id @default(autoincrement()) @db.UnsignedBigInt
+  branch_id         BigInt?                @db.UnsignedBigInt
+  recipient_name    String                 @db.VarChar(120)
+  phone             String                 @db.VarChar(20)
+  kind              String                 @db.VarChar(64)
+  template_id       BigInt?                @db.UnsignedBigInt
+  message_text      String                 @db.Text
+  channel           message_outbox_channel @default(WhatsApp)
+  status            message_outbox_status  @default(Queued)
+  related_type      String?                @db.VarChar(64)
+  related_id        BigInt?                @db.UnsignedBigInt
+  student_id        BigInt?                @db.UnsignedBigInt
+  sent_at           DateTime?              @db.DateTime(0)
+  created_by        BigInt?                @db.UnsignedBigInt
+  created_at        DateTime               @default(now()) @db.DateTime(0)
+  updated_at        DateTime               @default(now()) @db.DateTime(0)
+  branches          branches?              @relation(fields: [branch_id], references: [id], onDelete: Restrict, map: "fk_mo_branch")
+  users             users?                 @relation(fields: [created_by], references: [id], onDelete: Restrict, map: "fk_mo_created_by")
+  students          students?              @relation(fields: [student_id], references: [id], onDelete: Restrict, map: "fk_mo_student")
+  message_templates message_templates?     @relation(fields: [template_id], references: [id], onDelete: Restrict, map: "fk_mo_tpl")
+
+  @@index([created_by], map: "fk_mo_created_by")
+  @@index([template_id], map: "fk_mo_tpl")
+  @@index([branch_id, status], map: "idx_mo_branch_status")
+  @@index([student_id], map: "idx_mo_student")
+}
+
+model message_templates {
+  id             BigInt           @id @default(autoincrement()) @db.UnsignedBigInt
+  code           String           @unique(map: "uq_message_templates_code") @db.VarChar(32)
+  name           String           @db.VarChar(100)
+  kind           String           @db.VarChar(64)
+  body           String           @db.Text
+  is_active      Boolean          @default(true)
+  updated_by     BigInt?          @db.UnsignedBigInt
+  created_at     DateTime         @default(now()) @db.DateTime(0)
+  updated_at     DateTime         @default(now()) @db.DateTime(0)
+  message_outbox message_outbox[]
+  users          users?           @relation(fields: [updated_by], references: [id], onDelete: Restrict, map: "fk_message_templates_updated_by")
+
+  @@index([updated_by], map: "fk_message_templates_updated_by")
+}
+
+model modules {
+  id          BigInt        @id @default(autoincrement()) @db.UnsignedBigInt
+  code        String        @unique(map: "uq_modules_code") @db.VarChar(48)
+  name        String        @db.VarChar(120)
+  nav_group   String?       @db.VarChar(64)
+  parent_code String?       @db.VarChar(48)
+  sort_order  Int           @default(0) @db.UnsignedInt
+  is_active   Boolean       @default(true)
+  created_at  DateTime      @default(now()) @db.DateTime(0)
+  updated_at  DateTime      @default(now()) @db.DateTime(0)
+  permissions permissions[]
+}
+
+model payment_modes {
+  id           BigInt         @id @default(autoincrement()) @db.UnsignedBigInt
+  code         String         @unique(map: "uq_payment_modes_code") @db.VarChar(32)
+  name         String         @unique(map: "uq_payment_modes_name") @db.VarChar(64)
+  is_online    Boolean        @default(false)
+  is_active    Boolean        @default(true)
+  created_at   DateTime       @default(now()) @db.DateTime(0)
+  updated_at   DateTime       @default(now()) @db.DateTime(0)
+  fee_payments fee_payments[]
+}
+
+model payroll_runs {
+  id                                     BigInt              @id @default(autoincrement()) @db.UnsignedBigInt
+  branch_id                              BigInt              @db.UnsignedBigInt
+  payroll_month                          String              @db.Char(7)
+  status                                 payroll_runs_status @default(Draft)
+  generated_by                           BigInt?             @db.UnsignedBigInt
+  finalized_at                           DateTime?           @db.DateTime(0)
+  created_by                             BigInt?             @db.UnsignedBigInt
+  created_at                             DateTime            @default(now()) @db.DateTime(0)
+  updated_at                             DateTime            @default(now()) @db.DateTime(0)
+  branches                               branches            @relation(fields: [branch_id], references: [id], map: "fk_pr_branch")
+  users_payroll_runs_created_byTousers   users?              @relation("payroll_runs_created_byTousers", fields: [created_by], references: [id], onDelete: Restrict, map: "fk_pr_created_by")
+  users_payroll_runs_generated_byTousers users?              @relation("payroll_runs_generated_byTousers", fields: [generated_by], references: [id], onDelete: Restrict, map: "fk_pr_gen_by")
+  payslips                               payslips[]
+
+  @@unique([branch_id, payroll_month], map: "uq_payroll_runs_branch_month")
+  @@index([created_by], map: "fk_pr_created_by")
+  @@index([generated_by], map: "fk_pr_gen_by")
+  @@index([branch_id], map: "idx_payroll_runs_branch")
+}
+
+/// This table contains check constraints and requires additional setup for migrations. Visit https://pris.ly/d/check-constraints for more info.
+model payslips {
+  id             BigInt          @id @default(autoincrement()) @db.UnsignedBigInt
+  branch_id      BigInt          @db.UnsignedBigInt
+  payroll_run_id BigInt          @db.UnsignedBigInt
+  staff_id       BigInt          @db.UnsignedBigInt
+  payroll_month  String          @db.Char(7)
+  base_salary    Decimal         @db.Decimal(12, 2)
+  working_days   Int             @db.UnsignedTinyInt
+  lop_days       Decimal         @default(0.0) @db.Decimal(4, 1)
+  lop_amount     Decimal         @default(0.00) @db.Decimal(12, 2)
+  pf_amount      Decimal         @default(0.00) @db.Decimal(12, 2)
+  fines_total    Decimal         @default(0.00) @db.Decimal(12, 2)
+  incentive      Decimal         @default(0.00) @db.Decimal(12, 2)
+  net_pay        Decimal         @db.Decimal(12, 2)
+  status         payslips_status @default(Draft)
+  created_by     BigInt?         @db.UnsignedBigInt
+  created_at     DateTime        @default(now()) @db.DateTime(0)
+  updated_at     DateTime        @default(now()) @db.DateTime(0)
+  branches       branches        @relation(fields: [branch_id], references: [id], map: "fk_ps_branch")
+  users          users?          @relation(fields: [created_by], references: [id], onDelete: Restrict, map: "fk_ps_created_by")
+  payroll_runs   payroll_runs    @relation(fields: [payroll_run_id], references: [id], map: "fk_ps_run")
+  staff          staff           @relation(fields: [staff_id], references: [id], map: "fk_ps_staff")
+
+  @@unique([payroll_run_id, staff_id], map: "uq_payslips_run_staff")
+  @@index([created_by], map: "fk_ps_created_by")
+  @@index([branch_id, payroll_month], map: "idx_payslips_branch_month")
+  @@index([staff_id], map: "idx_payslips_staff")
+}
+
+model permissions {
+  id               BigInt             @id @default(autoincrement()) @db.UnsignedBigInt
+  module_id        BigInt             @db.UnsignedBigInt
+  action           permissions_action
+  description      String?            @db.VarChar(255)
+  created_at       DateTime           @default(now()) @db.DateTime(0)
+  updated_at       DateTime           @default(now()) @db.DateTime(0)
+  modules          modules            @relation(fields: [module_id], references: [id], map: "fk_permissions_module")
+  role_permissions role_permissions[]
+
+  @@unique([module_id, action], map: "uq_permissions_module_action")
+}
+
+model placement_partners {
+  id             BigInt       @id @default(autoincrement()) @db.UnsignedBigInt
+  branch_id      BigInt?      @db.UnsignedBigInt
+  name           String       @unique(map: "uq_placement_partners_name") @db.VarChar(150)
+  industry       String?      @db.VarChar(80)
+  contact_person String?      @db.VarChar(120)
+  phone          String?      @db.VarChar(20)
+  city           String?      @db.VarChar(100)
+  is_active      Boolean      @default(true)
+  created_by     BigInt?      @db.UnsignedBigInt
+  created_at     DateTime     @default(now()) @db.DateTime(0)
+  updated_at     DateTime     @default(now()) @db.DateTime(0)
+  branches       branches?    @relation(fields: [branch_id], references: [id], onDelete: Restrict, map: "fk_pp_branch")
+  users          users?       @relation(fields: [created_by], references: [id], onDelete: Restrict, map: "fk_pp_created_by")
+  placements     placements[]
+
+  @@index([created_by], map: "fk_pp_created_by")
+  @@index([branch_id], map: "idx_pp_branch")
+}
+
+/// This table contains check constraints and requires additional setup for migrations. Visit https://pris.ly/d/check-constraints for more info.
+model placements {
+  id                 BigInt              @id @default(autoincrement()) @db.UnsignedBigInt
+  branch_id          BigInt              @db.UnsignedBigInt
+  student_id         BigInt              @db.UnsignedBigInt
+  partner_id         BigInt?             @db.UnsignedBigInt
+  kind               placements_kind
+  company_name       String              @db.VarChar(150)
+  role_title         String?             @db.VarChar(150)
+  placement_date     DateTime            @db.Date
+  stipend_or_package Decimal             @default(0.00) @db.Decimal(12, 2)
+  status             placements_status   @default(Applied)
+  created_by         BigInt?             @db.UnsignedBigInt
+  created_at         DateTime            @default(now()) @db.DateTime(0)
+  updated_at         DateTime            @default(now()) @db.DateTime(0)
+  deleted_at         DateTime?           @db.DateTime(0)
+  branches           branches            @relation(fields: [branch_id], references: [id], map: "fk_pl_branch")
+  users              users?              @relation(fields: [created_by], references: [id], onDelete: Restrict, map: "fk_pl_created_by")
+  placement_partners placement_partners? @relation(fields: [partner_id], references: [id], onDelete: Restrict, map: "fk_pl_partner")
+  students           students            @relation(fields: [student_id], references: [id], map: "fk_pl_student")
+
+  @@index([created_by], map: "fk_pl_created_by")
+  @@index([partner_id], map: "fk_pl_partner")
+  @@index([branch_id, status], map: "idx_placements_branch_status")
+  @@index([student_id], map: "idx_placements_student")
+}
+
+model practical_items {
+  id                  BigInt                @id @default(autoincrement()) @db.UnsignedBigInt
+  subject_id          BigInt                @db.UnsignedBigInt
+  item_order          Int                   @default(1) @db.UnsignedSmallInt
+  name                String                @db.VarChar(200)
+  created_at          DateTime              @default(now()) @db.DateTime(0)
+  updated_at          DateTime              @default(now()) @db.DateTime(0)
+  subjects            subjects              @relation(fields: [subject_id], references: [id], map: "fk_pi_subject")
+  practical_schedules practical_schedules[]
+
+  @@unique([subject_id, item_order], map: "uq_pi_subj_order")
+}
+
+model practical_schedules {
+  id                  BigInt                     @id @default(autoincrement()) @db.UnsignedBigInt
+  branch_id           BigInt                     @db.UnsignedBigInt
+  teacher_id          BigInt                     @db.UnsignedBigInt
+  practical_item_id   BigInt                     @db.UnsignedBigInt
+  academic_year_id    BigInt                     @db.UnsignedBigInt
+  week_no             Int                        @db.UnsignedTinyInt
+  due_date            DateTime                   @db.Date
+  status              practical_schedules_status @default(Pending)
+  completed_on        DateTime?                  @db.Date
+  proof_attachment_id BigInt?                    @db.UnsignedBigInt
+  created_by          BigInt?                    @db.UnsignedBigInt
+  created_at          DateTime                   @default(now()) @db.DateTime(0)
+  updated_at          DateTime                   @default(now()) @db.DateTime(0)
+  academic_years      academic_years             @relation(fields: [academic_year_id], references: [id], map: "fk_psch_ay")
+  branches            branches                   @relation(fields: [branch_id], references: [id], map: "fk_psch_branch")
+  users               users?                     @relation(fields: [created_by], references: [id], onDelete: Restrict, map: "fk_psch_created_by")
+  practical_items     practical_items            @relation(fields: [practical_item_id], references: [id], map: "fk_psch_item")
+  attachments         attachments?               @relation(fields: [proof_attachment_id], references: [id], onDelete: Restrict, map: "fk_psch_proof")
+  staff               staff                      @relation(fields: [teacher_id], references: [id], map: "fk_psch_teacher")
+
+  @@unique([teacher_id, branch_id, practical_item_id, academic_year_id, week_no], map: "uq_ps_sched")
+  @@index([academic_year_id], map: "fk_psch_ay")
+  @@index([created_by], map: "fk_psch_created_by")
+  @@index([practical_item_id], map: "fk_psch_item")
+  @@index([proof_attachment_id], map: "fk_psch_proof")
+  @@index([branch_id, due_date, status], map: "idx_ps_branch_due")
+}
+
+/// This table contains check constraints and requires additional setup for migrations. Visit https://pris.ly/d/check-constraints for more info.
+model purchase_requirements {
+  id            BigInt                       @id @default(autoincrement()) @db.UnsignedBigInt
+  branch_id     BigInt                       @db.UnsignedBigInt
+  item_name     String                       @db.VarChar(180)
+  quantity      Int                          @default(1) @db.UnsignedInt
+  reason        String?                      @db.Text
+  needed_by     DateTime?                    @db.Date
+  priority_id   BigInt                       @db.UnsignedBigInt
+  status        purchase_requirements_status @default(Requested)
+  created_by    BigInt?                      @db.UnsignedBigInt
+  created_at    DateTime                     @default(now()) @db.DateTime(0)
+  updated_at    DateTime                     @default(now()) @db.DateTime(0)
+  deleted_at    DateTime?                    @db.DateTime(0)
+  branches      branches                     @relation(fields: [branch_id], references: [id], map: "fk_prq_branch")
+  users         users?                       @relation(fields: [created_by], references: [id], onDelete: Restrict, map: "fk_prq_created_by")
+  lookup_values lookup_values                @relation(fields: [priority_id], references: [id], map: "fk_prq_prio")
+
+  @@index([created_by], map: "fk_prq_created_by")
+  @@index([priority_id], map: "fk_prq_prio")
+  @@index([branch_id, status], map: "idx_prq_branch_status")
+}
+
+model referrals {
+  id                BigInt        @id @default(autoincrement()) @db.UnsignedBigInt
+  branch_id         BigInt        @db.UnsignedBigInt
+  referral_date     DateTime      @db.Date
+  referred_by_name  String        @db.VarChar(120)
+  referred_by_phone String?       @db.VarChar(20)
+  referred_name     String        @db.VarChar(120)
+  referred_phone    String?       @db.VarChar(20)
+  course_id         BigInt        @db.UnsignedBigInt
+  staff_id          BigInt        @db.UnsignedBigInt
+  status_id         BigInt        @db.UnsignedBigInt
+  created_by        BigInt?       @db.UnsignedBigInt
+  created_at        DateTime      @default(now()) @db.DateTime(0)
+  updated_at        DateTime      @default(now()) @db.DateTime(0)
+  deleted_at        DateTime?     @db.DateTime(0)
+  branches          branches      @relation(fields: [branch_id], references: [id], map: "fk_ref_branch")
+  courses           courses       @relation(fields: [course_id], references: [id], map: "fk_ref_course")
+  users             users?        @relation(fields: [created_by], references: [id], onDelete: Restrict, map: "fk_ref_created_by")
+  staff             staff         @relation(fields: [staff_id], references: [id], map: "fk_ref_staff")
+  lookup_values     lookup_values @relation(fields: [status_id], references: [id], map: "fk_ref_status")
+
+  @@index([course_id], map: "fk_ref_course")
+  @@index([created_by], map: "fk_ref_created_by")
+  @@index([staff_id], map: "fk_ref_staff")
+  @@index([status_id], map: "fk_ref_status")
+  @@index([branch_id, referral_date], map: "idx_ref_branch_date")
+}
+
+model role_permissions {
+  id            BigInt                        @id @default(autoincrement()) @db.UnsignedBigInt
+  role_id       BigInt                        @db.UnsignedBigInt
+  permission_id BigInt                        @db.UnsignedBigInt
+  access_scope  role_permissions_access_scope @default(branch)
+  created_at    DateTime                      @default(now()) @db.DateTime(0)
+  updated_at    DateTime                      @default(now()) @db.DateTime(0)
+  permissions   permissions                   @relation(fields: [permission_id], references: [id], map: "fk_role_permissions_perm")
+  roles         roles                         @relation(fields: [role_id], references: [id], map: "fk_role_permissions_role")
+
+  @@unique([role_id, permission_id], map: "uq_role_permissions")
+  @@index([permission_id], map: "fk_role_permissions_perm")
+}
+
+model roles {
+  id               BigInt             @id @default(autoincrement()) @db.UnsignedBigInt
+  code             String             @unique(map: "uq_roles_code") @db.VarChar(32)
+  name             String             @db.VarChar(80)
+  scope            roles_scope
+  description      String?            @db.VarChar(255)
+  created_at       DateTime           @default(now()) @db.DateTime(0)
+  updated_at       DateTime           @default(now()) @db.DateTime(0)
+  audit_logs       audit_logs[]
+  role_permissions role_permissions[]
+  users            users[]
+}
+
+model school_visits {
+  id               BigInt        @id @default(autoincrement()) @db.UnsignedBigInt
+  branch_id        BigInt        @db.UnsignedBigInt
+  school_name      String        @db.VarChar(180)
+  visit_date       DateTime      @db.Date
+  contact_person   String?       @db.VarChar(120)
+  contact_phone    String?       @db.VarChar(20)
+  staff_id         BigInt        @db.UnsignedBigInt
+  students_reached Int           @default(0) @db.UnsignedInt
+  outcome_id       BigInt        @db.UnsignedBigInt
+  notes            String?       @db.Text
+  created_by       BigInt?       @db.UnsignedBigInt
+  created_at       DateTime      @default(now()) @db.DateTime(0)
+  updated_at       DateTime      @default(now()) @db.DateTime(0)
+  deleted_at       DateTime?     @db.DateTime(0)
+  branches         branches      @relation(fields: [branch_id], references: [id], map: "fk_sv_branch")
+  users            users?        @relation(fields: [created_by], references: [id], onDelete: Restrict, map: "fk_sv_created_by")
+  lookup_values    lookup_values @relation(fields: [outcome_id], references: [id], map: "fk_sv_outcome")
+  staff            staff         @relation(fields: [staff_id], references: [id], map: "fk_sv_staff")
+
+  @@index([created_by], map: "fk_sv_created_by")
+  @@index([outcome_id], map: "fk_sv_outcome")
+  @@index([staff_id], map: "fk_sv_staff")
+  @@index([branch_id, visit_date], map: "idx_sv_branch_date")
+}
+
+/// This table contains check constraints and requires additional setup for migrations. Visit https://pris.ly/d/check-constraints for more info.
+model semesters {
+  id         BigInt           @id @default(autoincrement()) @db.UnsignedBigInt
+  course_id  BigInt           @db.UnsignedBigInt
+  year_no    Int              @db.UnsignedTinyInt
+  sem_no     Int              @db.UnsignedTinyInt
+  parity     semesters_parity
+  created_at DateTime         @default(now()) @db.DateTime(0)
+  updated_at DateTime         @default(now()) @db.DateTime(0)
+  courses    courses          @relation(fields: [course_id], references: [id], map: "fk_semesters_course")
+
+  @@unique([course_id, year_no, sem_no], map: "uq_semesters_course_sem")
+}
+
+/// This table contains check constraints and requires additional setup for migrations. Visit https://pris.ly/d/check-constraints for more info.
+model sop_rules {
+  id         BigInt   @id @default(autoincrement()) @db.UnsignedBigInt
+  code       String   @unique(map: "uq_sop_rules_code") @db.VarChar(32)
+  name       String   @db.VarChar(255)
+  amount     Decimal  @db.Decimal(12, 2)
+  is_active  Boolean  @default(true)
+  created_at DateTime @default(now()) @db.DateTime(0)
+  updated_at DateTime @default(now()) @db.DateTime(0)
+  fines      fines[]
+}
+
+/// This table contains check constraints and requires additional setup for migrations. Visit https://pris.ly/d/check-constraints for more info.
+model staff {
+  id                             BigInt                      @id @default(autoincrement()) @db.UnsignedBigInt
+  employee_code                  String                      @unique(map: "uq_staff_employee_code") @db.VarChar(32)
+  user_id                        BigInt?                     @unique(map: "uq_staff_user") @db.UnsignedBigInt
+  name                           String                      @db.VarChar(120)
+  phone                          String                      @db.VarChar(20)
+  email                          String?                     @db.VarChar(160)
+  dob                            DateTime?                   @db.Date
+  gender                         staff_gender?
+  address                        String?                     @db.VarChar(255)
+  department_id                  BigInt                      @db.UnsignedBigInt
+  designation_id                 BigInt                      @db.UnsignedBigInt
+  branch_id                      BigInt?                     @db.UnsignedBigInt
+  is_marketing                   Boolean                     @default(false)
+  joined_on                      DateTime                    @db.Date
+  base_salary                    Decimal                     @default(0.00) @db.Decimal(12, 2)
+  pf_applicable                  Boolean                     @default(true)
+  monthly_admission_target       Int                         @default(0) @db.UnsignedInt
+  status                         staff_status                @default(Active)
+  created_by                     BigInt?                     @db.UnsignedBigInt
+  created_at                     DateTime                    @default(now()) @db.DateTime(0)
+  updated_at                     DateTime                    @default(now()) @db.DateTime(0)
+  deleted_at                     DateTime?                   @db.DateTime(0)
+  assignments                    assignments[]
+  classes                        classes[]
+  daily_cash_closings            daily_cash_closings[]
+  distribution_logs              distribution_logs[]
+  exams                          exams[]
+  field_gps_points               field_gps_points[]
+  field_visit_logs               field_visit_logs[]
+  fines                          fines[]
+  issues                         issues[]
+  kpi_scores                     kpi_scores[]
+  lead_followups                 lead_followups[]
+  leads                          leads[]
+  leave_balances                 leave_balances[]
+  leave_requests                 leave_requests[]
+  marketing_targets              marketing_targets[]
+  payslips                       payslips[]
+  practical_schedules            practical_schedules[]
+  referrals                      referrals[]
+  school_visits                  school_visits[]
+  branches                       branches?                   @relation(fields: [branch_id], references: [id], onDelete: Restrict, map: "fk_staff_branch")
+  users_staff_created_byTousers  users?                      @relation("staff_created_byTousers", fields: [created_by], references: [id], onDelete: Restrict, map: "fk_staff_created_by")
+  departments                    departments                 @relation(fields: [department_id], references: [id], map: "fk_staff_dept")
+  designations                   designations                @relation(fields: [designation_id], references: [id], map: "fk_staff_desig")
+  users_staff_user_idTousers     users?                      @relation("staff_user_idTousers", fields: [user_id], references: [id], onDelete: Restrict, map: "fk_staff_user")
+  staff_attendance               staff_attendance[]
+  staff_decisions                staff_decisions[]
+  staff_requests                 staff_requests[]
+  staff_subject_assignments      staff_subject_assignments[]
+  student_queries                student_queries[]
+  syllabus_completions           syllabus_completions[]
+  tasks_tasks_assigned_byTostaff tasks[]                     @relation("tasks_assigned_byTostaff")
+  tasks_tasks_staff_idTostaff    tasks[]                     @relation("tasks_staff_idTostaff")
+  tele_call_logs                 tele_call_logs[]
+  tele_calling_prospects         tele_calling_prospects[]
+  users_users_staff_idTostaff    users?                      @relation("users_staff_idTostaff")
+
+  @@index([created_by], map: "fk_staff_created_by")
+  @@index([designation_id], map: "fk_staff_desig")
+  @@index([branch_id, status], map: "idx_staff_branch_status")
+  @@index([department_id], map: "idx_staff_dept")
+}
+
+/// This table contains check constraints and requires additional setup for migrations. Visit https://pris.ly/d/check-constraints for more info.
+model staff_attendance {
+  id              BigInt                  @id @default(autoincrement()) @db.UnsignedBigInt
+  branch_id       BigInt                  @db.UnsignedBigInt
+  staff_id        BigInt                  @db.UnsignedBigInt
+  attendance_date DateTime                @db.Date
+  status          staff_attendance_status @default(Present)
+  check_in        DateTime?               @db.Time(0)
+  check_out       DateTime?               @db.Time(0)
+  source          staff_attendance_source @default(accountant)
+  created_by      BigInt?                 @db.UnsignedBigInt
+  created_at      DateTime                @default(now()) @db.DateTime(0)
+  updated_at      DateTime                @default(now()) @db.DateTime(0)
+  branches        branches                @relation(fields: [branch_id], references: [id], map: "fk_staff_att_branch")
+  users           users?                  @relation(fields: [created_by], references: [id], onDelete: Restrict, map: "fk_staff_att_created_by")
+  staff           staff                   @relation(fields: [staff_id], references: [id], map: "fk_staff_att_staff")
+
+  @@unique([staff_id, attendance_date], map: "uq_staff_attendance_day")
+  @@index([created_by], map: "fk_staff_att_created_by")
+  @@index([branch_id, attendance_date], map: "idx_staff_attendance_branch_date")
+}
+
+/// This table contains check constraints and requires additional setup for migrations. Visit https://pris.ly/d/check-constraints for more info.
+model staff_decisions {
+  id                                      BigInt                        @id @default(autoincrement()) @db.UnsignedBigInt
+  branch_id                               BigInt                        @db.UnsignedBigInt
+  staff_id                                BigInt                        @db.UnsignedBigInt
+  decision_type                           staff_decisions_decision_type
+  period_label                            String                        @db.VarChar(16)
+  pct                                     Decimal                       @default(0.00) @db.Decimal(5, 2)
+  amount                                  Decimal                       @default(0.00) @db.Decimal(12, 2)
+  new_salary                              Decimal?                      @db.Decimal(12, 2)
+  status                                  staff_decisions_status
+  decided_by                              BigInt                        @db.UnsignedBigInt
+  decided_at                              DateTime                      @db.Date
+  created_by                              BigInt?                       @db.UnsignedBigInt
+  created_at                              DateTime                      @default(now()) @db.DateTime(0)
+  updated_at                              DateTime                      @default(now()) @db.DateTime(0)
+  branches                                branches                      @relation(fields: [branch_id], references: [id], map: "fk_sd_branch")
+  users_staff_decisions_created_byTousers users?                        @relation("staff_decisions_created_byTousers", fields: [created_by], references: [id], onDelete: Restrict, map: "fk_sd_created_by")
+  users_staff_decisions_decided_byTousers users                         @relation("staff_decisions_decided_byTousers", fields: [decided_by], references: [id], map: "fk_sd_decided_by")
+  staff                                   staff                         @relation(fields: [staff_id], references: [id], map: "fk_sd_staff")
+
+  @@unique([staff_id, decision_type, period_label], map: "uq_staff_decisions")
+  @@index([created_by], map: "fk_sd_created_by")
+  @@index([decided_by], map: "fk_sd_decided_by")
+  @@index([branch_id, period_label], map: "idx_staff_decisions_branch")
+}
+
+model staff_requests {
+  id                                     BigInt                 @id @default(autoincrement()) @db.UnsignedBigInt
+  branch_id                              BigInt                 @db.UnsignedBigInt
+  staff_id                               BigInt                 @db.UnsignedBigInt
+  kind                                   staff_requests_kind
+  title                                  String                 @db.VarChar(200)
+  details                                String                 @db.Text
+  send_to                                staff_requests_send_to @default(HO)
+  status                                 staff_requests_status  @default(Open)
+  proof_attachment_id                    BigInt?                @db.UnsignedBigInt
+  reply_text                             String?                @db.Text
+  replied_by                             BigInt?                @db.UnsignedBigInt
+  replied_at                             DateTime?              @db.DateTime(0)
+  request_date                           DateTime               @db.Date
+  created_by                             BigInt?                @db.UnsignedBigInt
+  created_at                             DateTime               @default(now()) @db.DateTime(0)
+  updated_at                             DateTime               @default(now()) @db.DateTime(0)
+  deleted_at                             DateTime?              @db.DateTime(0)
+  branches                               branches               @relation(fields: [branch_id], references: [id], map: "fk_sr_branch")
+  users_staff_requests_created_byTousers users?                 @relation("staff_requests_created_byTousers", fields: [created_by], references: [id], onDelete: Restrict, map: "fk_sr_created_by")
+  attachments                            attachments?           @relation(fields: [proof_attachment_id], references: [id], onDelete: Restrict, map: "fk_sr_proof")
+  users_staff_requests_replied_byTousers users?                 @relation("staff_requests_replied_byTousers", fields: [replied_by], references: [id], onDelete: Restrict, map: "fk_sr_replied_by")
+  staff                                  staff                  @relation(fields: [staff_id], references: [id], map: "fk_sr_staff")
+
+  @@index([created_by], map: "fk_sr_created_by")
+  @@index([proof_attachment_id], map: "fk_sr_proof")
+  @@index([replied_by], map: "fk_sr_replied_by")
+  @@index([branch_id, status], map: "idx_staff_requests_branch_status")
+  @@index([staff_id], map: "idx_staff_requests_staff")
+}
+
+model staff_subject_assignments {
+  id               BigInt         @id @default(autoincrement()) @db.UnsignedBigInt
+  branch_id        BigInt         @db.UnsignedBigInt
+  staff_id         BigInt         @db.UnsignedBigInt
+  course_id        BigInt         @db.UnsignedBigInt
+  university_id    BigInt         @db.UnsignedBigInt
+  academic_year_id BigInt         @db.UnsignedBigInt
+  year_no          Int            @db.UnsignedTinyInt
+  subject_id       BigInt         @db.UnsignedBigInt
+  created_by       BigInt?        @db.UnsignedBigInt
+  created_at       DateTime       @default(now()) @db.DateTime(0)
+  updated_at       DateTime       @default(now()) @db.DateTime(0)
+  academic_years   academic_years @relation(fields: [academic_year_id], references: [id], map: "fk_ssa_ay")
+  branches         branches       @relation(fields: [branch_id], references: [id], map: "fk_ssa_branch")
+  courses          courses        @relation(fields: [course_id], references: [id], map: "fk_ssa_course")
+  users            users?         @relation(fields: [created_by], references: [id], onDelete: Restrict, map: "fk_ssa_created_by")
+  staff            staff          @relation(fields: [staff_id], references: [id], map: "fk_ssa_staff")
+  subjects         subjects       @relation(fields: [subject_id], references: [id], map: "fk_ssa_subject")
+  universities     universities   @relation(fields: [university_id], references: [id], map: "fk_ssa_uni")
+
+  @@unique([staff_id, course_id, university_id, academic_year_id, year_no, subject_id], map: "uq_ssa")
+  @@index([academic_year_id], map: "fk_ssa_ay")
+  @@index([course_id], map: "fk_ssa_course")
+  @@index([created_by], map: "fk_ssa_created_by")
+  @@index([subject_id], map: "fk_ssa_subject")
+  @@index([university_id], map: "fk_ssa_uni")
+  @@index([branch_id, staff_id], map: "idx_ssa_branch_staff")
+}
+
+model student_daily_attendance {
+  id              BigInt                          @id @default(autoincrement()) @db.UnsignedBigInt
+  branch_id       BigInt                          @db.UnsignedBigInt
+  student_id      BigInt                          @db.UnsignedBigInt
+  attendance_date DateTime                        @db.Date
+  status          student_daily_attendance_status
+  marked_by       BigInt?                         @db.UnsignedBigInt
+  created_at      DateTime                        @default(now()) @db.DateTime(0)
+  updated_at      DateTime                        @default(now()) @db.DateTime(0)
+  branches        branches                        @relation(fields: [branch_id], references: [id], map: "fk_sda_branch")
+  users           users?                          @relation(fields: [marked_by], references: [id], onDelete: Restrict, map: "fk_sda_marked_by")
+  students        students                        @relation(fields: [student_id], references: [id], map: "fk_sda_student")
+
+  @@unique([student_id, attendance_date], map: "uq_sda_student_date")
+  @@index([marked_by], map: "fk_sda_marked_by")
+  @@index([branch_id, attendance_date], map: "idx_sda_branch_date")
+}
+
+model student_documents {
+  id                                         BigInt                  @id @default(autoincrement()) @db.UnsignedBigInt
+  branch_id                                  BigInt                  @db.UnsignedBigInt
+  student_id                                 BigInt?                 @db.UnsignedBigInt
+  admission_application_id                   BigInt?                 @db.UnsignedBigInt
+  doc_type_id                                BigInt                  @db.UnsignedBigInt
+  attachment_id                              BigInt?                 @db.UnsignedBigInt
+  is_submitted                               Boolean                 @default(true)
+  verified_by                                BigInt?                 @db.UnsignedBigInt
+  verified_at                                DateTime?               @db.DateTime(0)
+  created_by                                 BigInt?                 @db.UnsignedBigInt
+  created_at                                 DateTime                @default(now()) @db.DateTime(0)
+  updated_at                                 DateTime                @default(now()) @db.DateTime(0)
+  admission_applications                     admission_applications? @relation(fields: [admission_application_id], references: [id], onDelete: Restrict, map: "fk_sdoc_app")
+  attachments                                attachments?            @relation(fields: [attachment_id], references: [id], onDelete: Restrict, map: "fk_sdoc_attach")
+  branches                                   branches                @relation(fields: [branch_id], references: [id], map: "fk_sdoc_branch")
+  users_student_documents_created_byTousers  users?                  @relation("student_documents_created_byTousers", fields: [created_by], references: [id], onDelete: Restrict, map: "fk_sdoc_created_by")
+  students                                   students?               @relation(fields: [student_id], references: [id], onDelete: Restrict, map: "fk_sdoc_student")
+  lookup_values                              lookup_values           @relation(fields: [doc_type_id], references: [id], map: "fk_sdoc_type")
+  users_student_documents_verified_byTousers users?                  @relation("student_documents_verified_byTousers", fields: [verified_by], references: [id], onDelete: Restrict, map: "fk_sdoc_verified_by")
+
+  @@index([attachment_id], map: "fk_sdoc_attach")
+  @@index([created_by], map: "fk_sdoc_created_by")
+  @@index([doc_type_id], map: "fk_sdoc_type")
+  @@index([verified_by], map: "fk_sdoc_verified_by")
+  @@index([admission_application_id], map: "idx_sdoc_app")
+  @@index([branch_id], map: "idx_sdoc_branch")
+  @@index([student_id], map: "idx_sdoc_student")
+}
+
+model student_enrollments {
+  id               BigInt                     @id @default(autoincrement()) @db.UnsignedBigInt
+  branch_id        BigInt                     @db.UnsignedBigInt
+  student_id       BigInt                     @db.UnsignedBigInt
+  academic_year_id BigInt                     @db.UnsignedBigInt
+  year_no          Int                        @db.UnsignedTinyInt
+  status           student_enrollments_status @default(Active)
+  created_by       BigInt?                    @db.UnsignedBigInt
+  created_at       DateTime                   @default(now()) @db.DateTime(0)
+  updated_at       DateTime                   @default(now()) @db.DateTime(0)
+  academic_years   academic_years             @relation(fields: [academic_year_id], references: [id], map: "fk_se_ay")
+  branches         branches                   @relation(fields: [branch_id], references: [id], map: "fk_se_branch")
+  users            users?                     @relation(fields: [created_by], references: [id], onDelete: Restrict, map: "fk_se_created_by")
+  students         students                   @relation(fields: [student_id], references: [id], map: "fk_se_student")
+
+  @@unique([student_id, academic_year_id], map: "uq_student_enrollments")
+  @@index([academic_year_id], map: "fk_se_ay")
+  @@index([created_by], map: "fk_se_created_by")
+  @@index([branch_id], map: "idx_se_branch")
+}
+
+/// This table contains check constraints and requires additional setup for migrations. Visit https://pris.ly/d/check-constraints for more info.
+model student_fee_plans {
+  id               BigInt         @id @default(autoincrement()) @db.UnsignedBigInt
+  branch_id        BigInt         @db.UnsignedBigInt
+  student_id       BigInt         @db.UnsignedBigInt
+  academic_year_id BigInt         @db.UnsignedBigInt
+  fee_type_id      BigInt         @db.UnsignedBigInt
+  semester_no      Int            @default(0) @db.UnsignedTinyInt
+  slot_no          Int            @default(0) @db.UnsignedTinyInt
+  due_date         DateTime?      @db.Date
+  amount_due       Decimal        @db.Decimal(12, 2)
+  concession       Decimal        @default(0.00) @db.Decimal(12, 2)
+  created_by       BigInt?        @db.UnsignedBigInt
+  created_at       DateTime       @default(now()) @db.DateTime(0)
+  updated_at       DateTime       @default(now()) @db.DateTime(0)
+  academic_years   academic_years @relation(fields: [academic_year_id], references: [id], map: "fk_sfp_ay")
+  branches         branches       @relation(fields: [branch_id], references: [id], map: "fk_sfp_branch")
+  users            users?         @relation(fields: [created_by], references: [id], onDelete: Restrict, map: "fk_sfp_created_by")
+  fee_types        fee_types      @relation(fields: [fee_type_id], references: [id], map: "fk_sfp_fee_type")
+  students         students       @relation(fields: [student_id], references: [id], map: "fk_sfp_student")
+
+  @@unique([student_id, academic_year_id, fee_type_id, semester_no, slot_no], map: "uq_sfp")
+  @@index([academic_year_id], map: "fk_sfp_ay")
+  @@index([created_by], map: "fk_sfp_created_by")
+  @@index([fee_type_id], map: "fk_sfp_fee_type")
+  @@index([branch_id, due_date], map: "idx_sfp_branch_due")
+}
+
+/// This table contains check constraints and requires additional setup for migrations. Visit https://pris.ly/d/check-constraints for more info.
+model student_id_cards {
+  id                       BigInt                  @id @default(autoincrement()) @db.UnsignedBigInt
+  branch_id                BigInt                  @db.UnsignedBigInt
+  student_id               BigInt?                 @db.UnsignedBigInt
+  admission_application_id BigInt?                 @db.UnsignedBigInt
+  card_no                  String                  @unique(map: "uq_student_id_cards_no") @db.VarChar(32)
+  issued_on                DateTime                @db.Date
+  valid_till               DateTime?               @db.Date
+  printed_on               DateTime?               @db.Date
+  created_by               BigInt?                 @db.UnsignedBigInt
+  created_at               DateTime                @default(now()) @db.DateTime(0)
+  updated_at               DateTime                @default(now()) @db.DateTime(0)
+  admission_applications   admission_applications? @relation(fields: [admission_application_id], references: [id], onDelete: Restrict, map: "fk_sic_app")
+  branches                 branches                @relation(fields: [branch_id], references: [id], map: "fk_sic_branch")
+  users                    users?                  @relation(fields: [created_by], references: [id], onDelete: Restrict, map: "fk_sic_created_by")
+  students                 students?               @relation(fields: [student_id], references: [id], onDelete: Restrict, map: "fk_sic_student")
+
+  @@index([admission_application_id], map: "fk_sic_app")
+  @@index([created_by], map: "fk_sic_created_by")
+  @@index([branch_id], map: "idx_sic_branch")
+  @@index([student_id], map: "idx_sic_student")
+}
+
+model student_queries {
+  id                                             BigInt                 @id @default(autoincrement()) @db.UnsignedBigInt
+  branch_id                                      BigInt                 @db.UnsignedBigInt
+  student_id                                     BigInt                 @db.UnsignedBigInt
+  category_id                                    BigInt                 @db.UnsignedBigInt
+  subject                                        String?                @db.VarChar(160)
+  query_text                                     String                 @db.Text
+  raised_on                                      DateTime               @db.Date
+  raised_by_user_id                              BigInt?                @db.UnsignedBigInt
+  status                                         student_queries_status @default(Open)
+  assigned_to                                    BigInt?                @db.UnsignedBigInt
+  reply_text                                     String?                @db.Text
+  replied_by                                     BigInt?                @db.UnsignedBigInt
+  resolved_on                                    DateTime?              @db.Date
+  created_by                                     BigInt?                @db.UnsignedBigInt
+  created_at                                     DateTime               @default(now()) @db.DateTime(0)
+  updated_at                                     DateTime               @default(now()) @db.DateTime(0)
+  deleted_at                                     DateTime?              @db.DateTime(0)
+  staff                                          staff?                 @relation(fields: [assigned_to], references: [id], onDelete: Restrict, map: "fk_sq_assigned")
+  branches                                       branches               @relation(fields: [branch_id], references: [id], map: "fk_sq_branch")
+  lookup_values                                  lookup_values          @relation(fields: [category_id], references: [id], map: "fk_sq_cat")
+  users_student_queries_created_byTousers        users?                 @relation("student_queries_created_byTousers", fields: [created_by], references: [id], onDelete: Restrict, map: "fk_sq_created_by")
+  users_student_queries_raised_by_user_idTousers users?                 @relation("student_queries_raised_by_user_idTousers", fields: [raised_by_user_id], references: [id], onDelete: Restrict, map: "fk_sq_raised_user")
+  users_student_queries_replied_byTousers        users?                 @relation("student_queries_replied_byTousers", fields: [replied_by], references: [id], onDelete: Restrict, map: "fk_sq_replied_by")
+  students                                       students               @relation(fields: [student_id], references: [id], map: "fk_sq_student")
+
+  @@index([assigned_to], map: "fk_sq_assigned")
+  @@index([category_id], map: "fk_sq_cat")
+  @@index([created_by], map: "fk_sq_created_by")
+  @@index([raised_by_user_id], map: "fk_sq_raised_user")
+  @@index([replied_by], map: "fk_sq_replied_by")
+  @@index([branch_id, status], map: "idx_sq_branch_status")
+  @@index([student_id], map: "idx_sq_student")
+}
+
+/// This table contains check constraints and requires additional setup for migrations. Visit https://pris.ly/d/check-constraints for more info.
+model students {
+  id                                                        BigInt                     @id @default(autoincrement()) @db.UnsignedBigInt
+  student_code                                              String                     @unique(map: "uq_students_code") @db.VarChar(32)
+  admission_no                                              String?                    @unique(map: "uq_students_adm_no") @db.VarChar(32)
+  user_id                                                   BigInt?                    @unique(map: "uq_students_user") @db.UnsignedBigInt
+  name                                                      String                     @db.VarChar(120)
+  dob                                                       DateTime?                  @db.Date
+  gender                                                    students_gender?
+  blood_group_id                                            BigInt?                    @db.UnsignedBigInt
+  religion_id                                               BigInt?                    @db.UnsignedBigInt
+  caste                                                     String?                    @db.VarChar(64)
+  aadhar_number                                             String?                    @db.Char(12)
+  phone                                                     String                     @db.VarChar(20)
+  parent_name                                               String?                    @db.VarChar(120)
+  parent_phone                                              String?                    @db.VarChar(20)
+  father_occupation                                         String?                    @db.VarChar(100)
+  mother_name                                               String?                    @db.VarChar(120)
+  mother_occupation                                         String?                    @db.VarChar(100)
+  email                                                     String?                    @db.VarChar(160)
+  address                                                   String?                    @db.Text
+  school_name                                               String?                    @db.VarChar(150)
+  education_qualification                                   String?                    @db.VarChar(100)
+  photo_attachment_id                                       BigInt?                    @db.UnsignedBigInt
+  signature_attachment_id                                   BigInt?                    @db.UnsignedBigInt
+  branch_id                                                 BigInt                     @db.UnsignedBigInt
+  course_id                                                 BigInt                     @db.UnsignedBigInt
+  university_id                                             BigInt                     @db.UnsignedBigInt
+  current_year                                              Int                        @default(1) @db.UnsignedTinyInt
+  from_semester                                             Int                        @default(1) @db.UnsignedTinyInt
+  admission_date                                            DateTime                   @db.Date
+  marks_avg                                                 Decimal?                   @db.Decimal(5, 2)
+  marks_updated_on                                          DateTime?                  @db.Date
+  status                                                    students_status            @default(Active)
+  lead_id                                                   BigInt?                    @db.UnsignedBigInt
+  created_by                                                BigInt?                    @db.UnsignedBigInt
+  created_at                                                DateTime                   @default(now()) @db.DateTime(0)
+  updated_at                                                DateTime                   @default(now()) @db.DateTime(0)
+  deleted_at                                                DateTime?                  @db.DateTime(0)
+  admission_applications                                    admission_applications[]
+  assessment_scores                                         assessment_scores[]
+  bank_deposits                                             bank_deposits[]
+  class_attendance                                          class_attendance[]
+  exam_hall_tickets                                         exam_hall_tickets[]
+  fee_payments                                              fee_payments[]
+  leads_leads_converted_student_idTostudents                leads[]                    @relation("leads_converted_student_idTostudents")
+  message_outbox                                            message_outbox[]
+  placements                                                placements[]
+  student_daily_attendance                                  student_daily_attendance[]
+  student_documents                                         student_documents[]
+  student_enrollments                                       student_enrollments[]
+  student_fee_plans                                         student_fee_plans[]
+  student_id_cards                                          student_id_cards[]
+  student_queries                                           student_queries[]
+  lookup_values_students_blood_group_idTolookup_values      lookup_values?             @relation("students_blood_group_idTolookup_values", fields: [blood_group_id], references: [id], onDelete: Restrict, map: "fk_students_blood")
+  branches                                                  branches                   @relation(fields: [branch_id], references: [id], map: "fk_students_branch")
+  courses                                                   courses                    @relation(fields: [course_id], references: [id], map: "fk_students_course")
+  users_students_created_byTousers                          users?                     @relation("students_created_byTousers", fields: [created_by], references: [id], onDelete: Restrict, map: "fk_students_created_by")
+  leads_students_lead_idToleads                             leads?                     @relation("students_lead_idToleads", fields: [lead_id], references: [id], onDelete: Restrict, map: "fk_students_lead")
+  attachments_students_photo_attachment_idToattachments     attachments?               @relation("students_photo_attachment_idToattachments", fields: [photo_attachment_id], references: [id], onDelete: Restrict, map: "fk_students_photo")
+  lookup_values_students_religion_idTolookup_values         lookup_values?             @relation("students_religion_idTolookup_values", fields: [religion_id], references: [id], onDelete: Restrict, map: "fk_students_religion")
+  attachments_students_signature_attachment_idToattachments attachments?               @relation("students_signature_attachment_idToattachments", fields: [signature_attachment_id], references: [id], onDelete: Restrict, map: "fk_students_sign")
+  universities                                              universities               @relation(fields: [university_id], references: [id], map: "fk_students_uni")
+  users_students_user_idTousers                             users?                     @relation("students_user_idTousers", fields: [user_id], references: [id], onDelete: Restrict, map: "fk_students_user")
+  users_users_student_idTostudents                          users?                     @relation("users_student_idTostudents")
+
+  @@index([blood_group_id], map: "fk_students_blood")
+  @@index([course_id], map: "fk_students_course")
+  @@index([created_by], map: "fk_students_created_by")
+  @@index([lead_id], map: "fk_students_lead")
+  @@index([photo_attachment_id], map: "fk_students_photo")
+  @@index([religion_id], map: "fk_students_religion")
+  @@index([signature_attachment_id], map: "fk_students_sign")
+  @@index([university_id], map: "fk_students_uni")
+  @@index([branch_id, course_id, current_year], map: "idx_students_branch_course")
+  @@index([phone], map: "idx_students_phone")
+}
+
+model subjects {
+  id                        BigInt                      @id @default(autoincrement()) @db.UnsignedBigInt
+  course_id                 BigInt                      @db.UnsignedBigInt
+  year_no                   Int                         @db.UnsignedTinyInt
+  sem_no                    Int?                        @db.UnsignedTinyInt
+  code                      String                      @db.VarChar(32)
+  name                      String                      @db.VarChar(150)
+  subject_type              subjects_subject_type       @default(Both)
+  is_active                 Boolean                     @default(true)
+  created_at                DateTime                    @default(now()) @db.DateTime(0)
+  updated_at                DateTime                    @default(now()) @db.DateTime(0)
+  assessments               assessments[]
+  assignments               assignments[]
+  classes                   classes[]
+  practical_items           practical_items[]
+  staff_subject_assignments staff_subject_assignments[]
+  courses                   courses                     @relation(fields: [course_id], references: [id], map: "fk_subjects_course")
+  syllabus_topics           syllabus_topics[]
+
+  @@unique([course_id, year_no, code], map: "uq_subjects_code")
+  @@index([name], map: "idx_subjects_name")
+}
+
+model syllabus_completions {
+  id                  BigInt          @id @default(autoincrement()) @db.UnsignedBigInt
+  branch_id           BigInt          @db.UnsignedBigInt
+  syllabus_topic_id   BigInt          @db.UnsignedBigInt
+  teacher_id          BigInt          @db.UnsignedBigInt
+  academic_year_id    BigInt          @db.UnsignedBigInt
+  class_id            BigInt?         @db.UnsignedBigInt
+  completed_on        DateTime        @db.Date
+  proof_attachment_id BigInt?         @db.UnsignedBigInt
+  created_by          BigInt?         @db.UnsignedBigInt
+  created_at          DateTime        @default(now()) @db.DateTime(0)
+  updated_at          DateTime        @default(now()) @db.DateTime(0)
+  academic_years      academic_years  @relation(fields: [academic_year_id], references: [id], map: "fk_sc_ay")
+  branches            branches        @relation(fields: [branch_id], references: [id], map: "fk_sc_branch")
+  classes             classes?        @relation(fields: [class_id], references: [id], onDelete: Restrict, map: "fk_sc_class")
+  users               users?          @relation(fields: [created_by], references: [id], onDelete: Restrict, map: "fk_sc_created_by")
+  attachments         attachments?    @relation(fields: [proof_attachment_id], references: [id], onDelete: Restrict, map: "fk_sc_proof")
+  staff               staff           @relation(fields: [teacher_id], references: [id], map: "fk_sc_teacher")
+  syllabus_topics     syllabus_topics @relation(fields: [syllabus_topic_id], references: [id], map: "fk_sc_topic")
+
+  @@unique([syllabus_topic_id, teacher_id, branch_id, academic_year_id], map: "uq_sc_topic_teacher")
+  @@index([academic_year_id], map: "fk_sc_ay")
+  @@index([class_id], map: "fk_sc_class")
+  @@index([created_by], map: "fk_sc_created_by")
+  @@index([proof_attachment_id], map: "fk_sc_proof")
+  @@index([teacher_id], map: "fk_sc_teacher")
+  @@index([branch_id, teacher_id], map: "idx_sc_branch_teacher")
+}
+
+model syllabus_topics {
+  id                   BigInt                 @id @default(autoincrement()) @db.UnsignedBigInt
+  subject_id           BigInt                 @db.UnsignedBigInt
+  unit_no              Int                    @db.UnsignedSmallInt
+  title                String                 @db.VarChar(200)
+  planned_week         Int                    @default(1) @db.UnsignedTinyInt
+  due_date             DateTime?              @db.Date
+  created_at           DateTime               @default(now()) @db.DateTime(0)
+  updated_at           DateTime               @default(now()) @db.DateTime(0)
+  syllabus_completions syllabus_completions[]
+  subjects             subjects               @relation(fields: [subject_id], references: [id], map: "fk_st_subject")
+
+  @@unique([subject_id, unit_no], map: "uq_st_subj_unit")
+}
+
+model system_settings {
+  id          BigInt                    @id @default(autoincrement()) @db.UnsignedBigInt
+  scope       system_settings_scope     @default(global)
+  branch_id   BigInt?                   @db.UnsignedBigInt
+  branch_key  BigInt                    @default(0) @db.UnsignedBigInt
+  setting_key String                    @db.VarChar(80)
+  setting_val Json
+  data_type   system_settings_data_type @default(string)
+  updated_by  BigInt?                   @db.UnsignedBigInt
+  created_at  DateTime                  @default(now()) @db.DateTime(0)
+  updated_at  DateTime                  @default(now()) @db.DateTime(0)
+  branches    branches?                 @relation(fields: [branch_id], references: [id], onDelete: Restrict, map: "fk_system_settings_branch")
+  users       users?                    @relation(fields: [updated_by], references: [id], onDelete: Restrict, map: "fk_system_settings_updated_by")
+
+  @@unique([scope, branch_key, setting_key], map: "uq_system_settings_scope_key")
+  @@index([updated_by], map: "fk_system_settings_updated_by")
+  @@index([branch_id], map: "idx_system_settings_branch")
+}
+
+model tasks {
+  id                                             BigInt        @id @default(autoincrement()) @db.UnsignedBigInt
+  branch_id                                      BigInt        @db.UnsignedBigInt
+  staff_id                                       BigInt        @db.UnsignedBigInt
+  category_id                                    BigInt        @db.UnsignedBigInt
+  priority_id                                    BigInt        @db.UnsignedBigInt
+  title                                          String        @db.VarChar(200)
+  due_date                                       DateTime      @db.Date
+  assigned_by                                    BigInt?       @db.UnsignedBigInt
+  is_done                                        Boolean       @default(false)
+  done_on                                        DateTime?     @db.Date
+  proof_attachment_id                            BigInt?       @db.UnsignedBigInt
+  created_by                                     BigInt?       @db.UnsignedBigInt
+  created_at                                     DateTime      @default(now()) @db.DateTime(0)
+  updated_at                                     DateTime      @default(now()) @db.DateTime(0)
+  deleted_at                                     DateTime?     @db.DateTime(0)
+  staff_tasks_assigned_byTostaff                 staff?        @relation("tasks_assigned_byTostaff", fields: [assigned_by], references: [id], onDelete: Restrict, map: "fk_tasks_assigned_by")
+  branches                                       branches      @relation(fields: [branch_id], references: [id], map: "fk_tasks_branch")
+  lookup_values_tasks_category_idTolookup_values lookup_values @relation("tasks_category_idTolookup_values", fields: [category_id], references: [id], map: "fk_tasks_cat")
+  users                                          users?        @relation(fields: [created_by], references: [id], onDelete: Restrict, map: "fk_tasks_created_by")
+  lookup_values_tasks_priority_idTolookup_values lookup_values @relation("tasks_priority_idTolookup_values", fields: [priority_id], references: [id], map: "fk_tasks_prio")
+  attachments                                    attachments?  @relation(fields: [proof_attachment_id], references: [id], onDelete: Restrict, map: "fk_tasks_proof")
+  staff_tasks_staff_idTostaff                    staff         @relation("tasks_staff_idTostaff", fields: [staff_id], references: [id], map: "fk_tasks_staff")
+
+  @@index([assigned_by], map: "fk_tasks_assigned_by")
+  @@index([category_id], map: "fk_tasks_cat")
+  @@index([created_by], map: "fk_tasks_created_by")
+  @@index([priority_id], map: "fk_tasks_prio")
+  @@index([proof_attachment_id], map: "fk_tasks_proof")
+  @@index([branch_id, due_date], map: "idx_tasks_branch_date")
+  @@index([staff_id, is_done, due_date], map: "idx_tasks_staff_done")
+}
+
+model tele_call_logs {
+  id               BigInt    @id @default(autoincrement()) @db.UnsignedBigInt
+  branch_id        BigInt    @db.UnsignedBigInt
+  log_date         DateTime  @db.Date
+  staff_id         BigInt    @db.UnsignedBigInt
+  calls_made       Int       @default(0) @db.UnsignedInt
+  enquiries_count  Int       @default(0) @db.UnsignedInt
+  admissions_count Int       @default(0) @db.UnsignedInt
+  notes            String?   @db.Text
+  created_by       BigInt?   @db.UnsignedBigInt
+  created_at       DateTime  @default(now()) @db.DateTime(0)
+  updated_at       DateTime  @default(now()) @db.DateTime(0)
+  deleted_at       DateTime? @db.DateTime(0)
+  branches         branches  @relation(fields: [branch_id], references: [id], map: "fk_tcl_branch")
+  users            users?    @relation(fields: [created_by], references: [id], onDelete: Restrict, map: "fk_tcl_created_by")
+  staff            staff     @relation(fields: [staff_id], references: [id], map: "fk_tcl_staff")
+
+  @@index([created_by], map: "fk_tcl_created_by")
+  @@index([staff_id], map: "fk_tcl_staff")
+  @@index([branch_id, log_date], map: "idx_tcl_branch_date")
+}
+
+model tele_calling_prospects {
+  id                                                               BigInt         @id @default(autoincrement()) @db.UnsignedBigInt
+  branch_id                                                        BigInt         @db.UnsignedBigInt
+  staff_id                                                         BigInt         @db.UnsignedBigInt
+  school_name                                                      String         @db.VarChar(180)
+  area                                                             String?        @db.VarChar(120)
+  student_name                                                     String         @db.VarChar(120)
+  phone                                                            String         @db.VarChar(20)
+  education_id                                                     BigInt?        @db.UnsignedBigInt
+  course_id                                                        BigInt         @db.UnsignedBigInt
+  remark_id                                                        BigInt?        @db.UnsignedBigInt
+  note                                                             String?        @db.Text
+  callback_date                                                    DateTime?      @db.Date
+  last_called_on                                                   DateTime?      @db.Date
+  calls_count                                                      Int            @default(0) @db.UnsignedInt
+  lead_id                                                          BigInt?        @db.UnsignedBigInt
+  created_by                                                       BigInt?        @db.UnsignedBigInt
+  created_at                                                       DateTime       @default(now()) @db.DateTime(0)
+  updated_at                                                       DateTime       @default(now()) @db.DateTime(0)
+  branches                                                         branches       @relation(fields: [branch_id], references: [id], map: "fk_tcp_branch")
+  courses                                                          courses        @relation(fields: [course_id], references: [id], map: "fk_tcp_course")
+  users                                                            users?         @relation(fields: [created_by], references: [id], onDelete: Restrict, map: "fk_tcp_created_by")
+  lookup_values_tele_calling_prospects_education_idTolookup_values lookup_values? @relation("tele_calling_prospects_education_idTolookup_values", fields: [education_id], references: [id], onDelete: Restrict, map: "fk_tcp_edu")
+  leads                                                            leads?         @relation(fields: [lead_id], references: [id], onDelete: Restrict, map: "fk_tcp_lead")
+  lookup_values_tele_calling_prospects_remark_idTolookup_values    lookup_values? @relation("tele_calling_prospects_remark_idTolookup_values", fields: [remark_id], references: [id], onDelete: Restrict, map: "fk_tcp_remark")
+  staff                                                            staff          @relation(fields: [staff_id], references: [id], map: "fk_tcp_staff")
+
+  @@index([course_id], map: "fk_tcp_course")
+  @@index([created_by], map: "fk_tcp_created_by")
+  @@index([education_id], map: "fk_tcp_edu")
+  @@index([lead_id], map: "fk_tcp_lead")
+  @@index([remark_id], map: "fk_tcp_remark")
+  @@index([staff_id], map: "fk_tcp_staff")
+  @@index([branch_id, staff_id], map: "idx_tcp_branch_staff")
+  @@index([school_name], map: "idx_tcp_school")
+}
+
+model universities {
+  id                        BigInt                      @id @default(autoincrement()) @db.UnsignedBigInt
+  code                      String                      @unique(map: "uq_universities_code") @db.VarChar(32)
+  name                      String                      @unique(map: "uq_universities_name") @db.VarChar(120)
+  is_active                 Boolean                     @default(true)
+  created_at                DateTime                    @default(now()) @db.DateTime(0)
+  updated_at                DateTime                    @default(now()) @db.DateTime(0)
+  course_universities       course_universities[]
+  staff_subject_assignments staff_subject_assignments[]
+  students                  students[]
+}
+
+model user_sessions {
+  id         BigInt    @id @default(autoincrement()) @db.UnsignedBigInt
+  user_id    BigInt    @db.UnsignedBigInt
+  token_hash String    @unique(map: "uq_user_sessions_token") @db.Char(64)
+  user_agent String?   @db.VarChar(512)
+  ip         String?   @db.VarChar(45)
+  expires_at DateTime  @db.DateTime(0)
+  revoked_at DateTime? @db.DateTime(0)
+  created_at DateTime  @default(now()) @db.DateTime(0)
+  updated_at DateTime  @default(now()) @db.DateTime(0)
+  users      users     @relation(fields: [user_id], references: [id], map: "fk_user_sessions_user")
+
+  @@index([user_id, revoked_at], map: "idx_user_sessions_user")
+}
+
+model users {
+  id                                                         BigInt                      @id @default(autoincrement()) @db.UnsignedBigInt
+  username                                                   String                      @unique(map: "uq_users_username") @db.VarChar(80)
+  email                                                      String?                     @unique(map: "uq_users_email") @db.VarChar(160)
+  phone                                                      String?                     @db.VarChar(20)
+  password_hash                                              String                      @db.VarChar(255)
+  role_id                                                    BigInt                      @db.UnsignedBigInt
+  branch_id                                                  BigInt?                     @db.UnsignedBigInt
+  staff_id                                                   BigInt?                     @unique(map: "uq_users_staff") @db.UnsignedBigInt
+  student_id                                                 BigInt?                     @unique(map: "uq_users_student") @db.UnsignedBigInt
+  is_active                                                  Boolean                     @default(true)
+  must_change_password                                       Boolean                     @default(false)
+  last_login_at                                              DateTime?                   @db.DateTime(0)
+  failed_attempts                                            Int                         @default(0) @db.UnsignedInt
+  locked_until                                               DateTime?                   @db.DateTime(0)
+  created_at                                                 DateTime                    @default(now()) @db.DateTime(0)
+  updated_at                                                 DateTime                    @default(now()) @db.DateTime(0)
+  deleted_at                                                 DateTime?                   @db.DateTime(0)
+  academic_calendar_events                                   academic_calendar_events[]
+  admission_applications                                     admission_applications[]
+  approval_actions                                           approval_actions[]
+  assessment_scores                                          assessment_scores[]
+  assessments                                                assessments[]
+  assignments                                                assignments[]
+  attachments                                                attachments[]
+  audit_logs                                                 audit_logs[]
+  bank_deposits_bank_deposits_created_byTousers              bank_deposits[]             @relation("bank_deposits_created_byTousers")
+  bank_deposits_bank_deposits_entered_byTousers              bank_deposits[]             @relation("bank_deposits_entered_byTousers")
+  branch_rent_payments                                       branch_rent_payments[]
+  branches_branches_created_byTousers                        branches[]                  @relation("branches_created_byTousers")
+  budgets                                                    budgets[]
+  building_approvals                                         building_approvals[]
+  class_attendance                                           class_attendance[]
+  classes                                                    classes[]
+  daily_cash_closings_daily_cash_closings_created_byTousers  daily_cash_closings[]       @relation("daily_cash_closings_created_byTousers")
+  daily_cash_closings_daily_cash_closings_recorded_byTousers daily_cash_closings[]       @relation("daily_cash_closings_recorded_byTousers")
+  distribution_logs                                          distribution_logs[]
+  exam_checklist_items                                       exam_checklist_items[]
+  exam_hall_tickets                                          exam_hall_tickets[]
+  exams                                                      exams[]
+  expenses_expenses_approved_byTousers                       expenses[]                  @relation("expenses_approved_byTousers")
+  expenses_expenses_created_byTousers                        expenses[]                  @relation("expenses_created_byTousers")
+  expenses_expenses_raised_byTousers                         expenses[]                  @relation("expenses_raised_byTousers")
+  fee_payments_fee_payments_created_byTousers                fee_payments[]              @relation("fee_payments_created_byTousers")
+  fee_payments_fee_payments_entered_byTousers                fee_payments[]              @relation("fee_payments_entered_byTousers")
+  fee_payments_fee_payments_verified_byTousers               fee_payments[]              @relation("fee_payments_verified_byTousers")
+  field_visit_logs                                           field_visit_logs[]
+  fines_fines_approved_byTousers                             fines[]                     @relation("fines_approved_byTousers")
+  fines_fines_created_byTousers                              fines[]                     @relation("fines_created_byTousers")
+  fines_fines_resolved_byTousers                             fines[]                     @relation("fines_resolved_byTousers")
+  holidays                                                   holidays[]
+  id_card_settings                                           id_card_settings[]
+  inventory_items                                            inventory_items[]
+  issues                                                     issues[]
+  kpi_scores                                                 kpi_scores[]
+  lead_followups                                             lead_followups[]
+  leads                                                      leads[]
+  leave_requests_leave_requests_created_byTousers            leave_requests[]            @relation("leave_requests_created_byTousers")
+  leave_requests_leave_requests_decided_byTousers            leave_requests[]            @relation("leave_requests_decided_byTousers")
+  maintenance_requests                                       maintenance_requests[]
+  marketing_targets                                          marketing_targets[]
+  message_outbox                                             message_outbox[]
+  message_templates                                          message_templates[]
+  payroll_runs_payroll_runs_created_byTousers                payroll_runs[]              @relation("payroll_runs_created_byTousers")
+  payroll_runs_payroll_runs_generated_byTousers              payroll_runs[]              @relation("payroll_runs_generated_byTousers")
+  payslips                                                   payslips[]
+  placement_partners                                         placement_partners[]
+  placements                                                 placements[]
+  practical_schedules                                        practical_schedules[]
+  purchase_requirements                                      purchase_requirements[]
+  referrals                                                  referrals[]
+  school_visits                                              school_visits[]
+  staff_staff_created_byTousers                              staff[]                     @relation("staff_created_byTousers")
+  staff_staff_user_idTousers                                 staff?                      @relation("staff_user_idTousers")
+  staff_attendance                                           staff_attendance[]
+  staff_decisions_staff_decisions_created_byTousers          staff_decisions[]           @relation("staff_decisions_created_byTousers")
+  staff_decisions_staff_decisions_decided_byTousers          staff_decisions[]           @relation("staff_decisions_decided_byTousers")
+  staff_requests_staff_requests_created_byTousers            staff_requests[]            @relation("staff_requests_created_byTousers")
+  staff_requests_staff_requests_replied_byTousers            staff_requests[]            @relation("staff_requests_replied_byTousers")
+  staff_subject_assignments                                  staff_subject_assignments[]
+  student_daily_attendance                                   student_daily_attendance[]
+  student_documents_student_documents_created_byTousers      student_documents[]         @relation("student_documents_created_byTousers")
+  student_documents_student_documents_verified_byTousers     student_documents[]         @relation("student_documents_verified_byTousers")
+  student_enrollments                                        student_enrollments[]
+  student_fee_plans                                          student_fee_plans[]
+  student_id_cards                                           student_id_cards[]
+  student_queries_student_queries_created_byTousers          student_queries[]           @relation("student_queries_created_byTousers")
+  student_queries_student_queries_raised_by_user_idTousers   student_queries[]           @relation("student_queries_raised_by_user_idTousers")
+  student_queries_student_queries_replied_byTousers          student_queries[]           @relation("student_queries_replied_byTousers")
+  students_students_created_byTousers                        students[]                  @relation("students_created_byTousers")
+  students_students_user_idTousers                           students?                   @relation("students_user_idTousers")
+  syllabus_completions                                       syllabus_completions[]
+  system_settings                                            system_settings[]
+  tasks                                                      tasks[]
+  tele_call_logs                                             tele_call_logs[]
+  tele_calling_prospects                                     tele_calling_prospects[]
+  user_sessions                                              user_sessions[]
+  branches_users_branch_idTobranches                         branches?                   @relation("users_branch_idTobranches", fields: [branch_id], references: [id], onDelete: Restrict, map: "fk_users_branch")
+  roles                                                      roles                       @relation(fields: [role_id], references: [id], map: "fk_users_role")
+  staff_users_staff_idTostaff                                staff?                      @relation("users_staff_idTostaff", fields: [staff_id], references: [id], onDelete: Restrict, map: "fk_users_staff")
+  students_users_student_idTostudents                        students?                   @relation("users_student_idTostudents", fields: [student_id], references: [id], onDelete: Restrict, map: "fk_users_student")
+
+  @@index([branch_id], map: "idx_users_branch")
+  @@index([role_id], map: "idx_users_role")
+}
+
+enum kpi_components_role_group {
+  teacher
+  marketing
+  accountant
+  admin
+  head
+}
+
+enum system_settings_scope {
+  global
+  branch
+}
+
+enum approval_actions_entity_type {
+  fee_payment
+  expense
+  fine
+  leave_request
+  staff_decision
+  purchase_requirement
+}
+
+enum document_sequences_doc_type {
+  receipt
+  student_code
+  employee_code
+  admission_no
+  id_card_no
+}
+
+enum permissions_action {
+  view
+  create
+  edit
+  delete
+  approve
+  export
+}
+
+enum academic_calendar_events_event_type {
+  Term
+  Exam
+  Holiday
+  Seminar
+  Other
+}
+
+enum exams_kind {
+  University
+  Internal
+  Practical
+}
+
+enum fee_types_applies_to {
+  all
+  first_year
+  final_year
+  per_semester
+  ad_hoc
+}
+
+enum payroll_runs_status {
+  Draft
+  Finalized
+  Paid
+}
+
+enum role_permissions_access_scope {
+  all
+  branch
+  own
+  marketing_only
+}
+
+enum roles_scope {
+  all_branches
+  one_branch
+  own_classes
+  own
+}
+
+enum staff_decisions_decision_type {
+  Increment
+  Incentive
+}
+
+enum staff_requests_kind {
+  Need
+  Complaint
+}
+
+enum approval_actions_action {
+  Approved
+  Verified
+  Rejected
+  Held
+  Waived
+  Upheld
+}
+
+enum bank_deposits_deposit_mode {
+  Cash
+  Online
+  Transfer
+}
+
+enum class_attendance_status {
+  Present
+  Absent
+  Late
+}
+
+enum placements_kind {
+  Placement
+  Training
+  Internship
+}
+
+enum semesters_parity {
+  odd
+  even
+}
+
+enum staff_attendance_status {
+  Present
+  Absent
+  Half_day    @map("Half day")
+  Field_visit @map("Field visit")
+}
+
+enum student_daily_attendance_status {
+  P
+  A
+  T
+  I
+}
+
+enum course_fee_structures_applies_per {
+  year
+  semester
+  one_time
+  final_year
+}
+
+enum daily_cash_closings_held_by {
+  office
+  staff
+}
+
+enum exams_status {
+  Upcoming
+  Pending_docs @map("Pending docs")
+  Submitted
+  Completed
+}
+
+enum issues_status {
+  Open
+  In_progress @map("In progress")
+  Resolved
+}
+
+enum student_enrollments_status {
+  Active
+  Promoted
+  Dropped
+  Completed
+}
+
+enum admission_applications_gender {
+  Male
+  Female
+  Other
+}
+
+enum building_approvals_status {
+  Applied
+  Approved
+  Rejected
+  Renewal_due @map("Renewal due")
+}
+
+enum exam_hall_tickets_status {
+  Pending
+  Issued
+  Withheld
+}
+
+enum staff_requests_send_to {
+  HO
+  Both
+}
+
+enum students_gender {
+  Male
+  Female
+  Other
+}
+
+enum subjects_subject_type {
+  Theory
+  Practical
+  Both
+}
+
+enum system_settings_data_type {
+  number
+  boolean
+  string
+  json
+  date
+}
+
+enum branch_rent_payments_status {
+  Due
+  Paid
+}
+
+enum expenses_approval_level {
+  head
+  owner
+}
+
+enum maintenance_requests_status {
+  Open
+  In_progress @map("In progress")
+  Done
+}
+
+enum message_outbox_channel {
+  WhatsApp
+  SMS
+}
+
+enum practical_schedules_status {
+  Pending
+  Done
+  Overdue
+}
+
+enum purchase_requirements_status {
+  Requested
+  Approved
+  Purchased
+  Rejected
+}
+
+enum staff_gender {
+  Male
+  Female
+  Other
+}
+
+enum staff_attendance_source {
+  self_checkin
+  accountant
+  head
+  system
+}
+
+enum staff_requests_status {
+  Open
+  Seen
+  Resolved
+  Closed
+}
+
+enum bank_deposits_status {
+  Draft
+  Submitted
+}
+
+enum expenses_status {
+  Draft
+  Pending
+  Approved
+  Rejected
+}
+
+enum fines_status {
+  Proposed
+  Approved
+  Rejected
+  Disputed
+  Waived
+}
+
+enum leave_requests_status {
+  Pending
+  Approved
+  Rejected
+}
+
+enum message_outbox_status {
+  Queued
+  Sent
+  Failed
+}
+
+enum staff_decisions_status {
+  Approved
+  Held
+  Rejected
+}
+
+enum student_queries_status {
+  Open
+  In_progress @map("In progress")
+  Resolved
+}
+
+enum classes_class_type {
+  Theory
+  Practical
+}
+
+enum placements_status {
+  Applied
+  Selected
+  Joined
+  Completed
+  Rejected
+}
+
+enum classes_status {
+  Planned
+  Done
+  Not_done    @map("Not done")
+  Rescheduled
+}
+
+enum payslips_status {
+  Draft
+  Issued
+  Paid
+}
+
+enum fee_payments_status {
+  Draft
+  Pending
+  Verified
+  Rejected
+}
+
+enum fines_dispute_status {
+  Open
+  Upheld
+  Waived
+}
+
+enum staff_status {
+  Active
+  Inactive
+  Resigned
+}
+
+enum admission_applications_status {
+  Draft
+  Submitted
+  Verified
+  Admitted
+  Rejected
+}
+
+enum students_status {
+  Active
+  Dropped
+  Completed
 }

@@ -1,8 +1,9 @@
+// Shared role dashboard header with optional session logout handling.
 import { LogOut } from 'lucide-react';
 import { useNavigate } from 'react-router-dom';
 import { ACTIVE_BRAND } from '../config/brand.js';
 
-export default function RoleHeader({ panel, userName, alerts }) {
+export default function RoleHeader({ panel, userName, alerts = [], onLogout }) {
   const navigate = useNavigate();
 
   return <header className="role-topbar">
@@ -16,7 +17,7 @@ export default function RoleHeader({ panel, userName, alerts }) {
       </div>
       <div className="role-user">
         <span>{userName}</span>
-        <button onClick={() => navigate('/login')}>
+        <button onClick={async () => { if (onLogout) await onLogout(); navigate('/login'); }}>
           <LogOut size={18} />
           <span>Log out</span>
         </button>

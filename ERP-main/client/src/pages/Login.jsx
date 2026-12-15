@@ -1,8 +1,10 @@
+// Authenticates the Owner against the backend while preserving the existing login design.
 import { useEffect, useRef, useState } from 'react';
 import { Link, useNavigate } from 'react-router-dom';
 import { FaCheck, FaEye, FaEyeSlash, FaHome } from 'react-icons/fa';
 import campusBg from '../../Images/OSCAR Institute Building Under Blue Skies.png';
 import { ACTIVE_BRAND } from '../config/brand';
+import { useAuth } from '../context/AuthContext.jsx';
 import './Login.css';
 
 const ROLE_CONFIG = [
@@ -62,6 +64,7 @@ const DEMO_CREDENTIALS = {
 
 export default function Login() {
   const navigate = useNavigate();
+  const { login, login2fa } = useAuth();
   const timerRef = useRef(null);
 
   const [role, setRole] = useState('student');
@@ -71,6 +74,7 @@ export default function Login() {
   const [isVerified, setIsVerified] = useState(false);
   const [errors, setErrors] = useState({});
   const [loginError, setLoginError] = useState('');
+  const [twoFactorToken, setTwoFactorToken] = useState('');
   const [forgotNotice, setForgotNotice] = useState('');
   const [isLoading, setIsLoading] = useState(false);
   const [logoSrc, setLogoSrc] = useState('/images/logo.png');
@@ -95,6 +99,7 @@ export default function Login() {
     setShowSecret(false);
     setErrors({});
     setLoginError('');
+    setTwoFactorToken('');
     setForgotNotice('');
   };
 
@@ -123,7 +128,7 @@ export default function Login() {
     if (loginError) setLoginError('');
   };
 
-  const handleSubmit = (e) => {
+  const handleSubmit = async (e) => {
     e.preventDefault();
     setLoginError('');
     setForgotNotice('');
@@ -145,32 +150,33 @@ export default function Login() {
       return;
     }
 
-    const demoCredentials = DEMO_CREDENTIALS[role];
-    const matchesDemoCredentials =
-      identifier.trim().toLowerCase() === demoCredentials.identifier.toLowerCase() &&
-      secret === demoCredentials.secret;
-    if (!matchesDemoCredentials) {
-      setLoginError('Invalid demo credentials for the selected role.');
-      return;
-    }
-
     setErrors({});
     setIsLoading(true);
-
-    timerRef.current = setTimeout(() => {
-      try {
-        const payload = isStudent
-          ? { role, registerNumber: identifier.trim(), dateOfBirth: secret }
-          : { role, usernameOrEmployeeId: identifier.trim(), password: secret };
-
-        console.log('ERP Login submission:', payload);
-        setIsLoading(false);
+    try {
+      if (role !== 'owner') {
+        const demo = DEMO_CREDENTIALS[role];
+        if (identifier.trim().toLowerCase() !== demo.identifier.toLowerCase() || secret !== demo.secret) throw new Error('Invalid demo credentials for the selected role.');
         navigate(activeRole.path);
-      } catch (err) {
-        setIsLoading(false);
-        setLoginError(err?.message || 'Login failed. Please check your credentials and try again.');
+        return;
       }
-    }, 650);
+      if (twoFactorToken) {
+        await login2fa(twoFactorToken, secret.trim());
+        navigate('/owner/overview');
+        return;
+      }
+      const session = await login(identifier.trim(), secret);
+      if (session.requires2FA) {
+        setTwoFactorToken(session.tempToken);
+        setSecret('');
+        setLoginError('Enter the 6-digit code from your authenticator app.');
+        return;
+      }
+      navigate('/owner/overview');
+    } catch (err) {
+      setLoginError(err?.message || 'Login failed. Please check your credentials and try again.');
+    } finally {
+      setIsLoading(false);
+    }
   };
 
   return (
@@ -253,7 +259,7 @@ export default function Login() {
 
             <div className="login-field-group">
               <label htmlFor="login-secret" className="login-sr-only">
-                {secretLabel}
+                {twoFactorToken ? '6-digit authenticator code' : secretLabel}
               </label>
               <div className="login-password-wrap">
                 <input
@@ -261,7 +267,7 @@ export default function Login() {
                   type={showSecret ? 'text' : 'password'}
                   value={secret}
                   onChange={handleSecretChange}
-                  placeholder={secretPlaceholder}
+                  placeholder={twoFactorToken ? '6-digit authenticator code' : secretPlaceholder}
                   autoComplete="current-password"
                   disabled={isLoading}
                   className={`login-input login-input-password ${errors.secret ? 'has-error' : ''}`}
